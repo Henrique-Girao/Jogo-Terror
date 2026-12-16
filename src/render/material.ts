@@ -1,0 +1,185 @@
+import * as T from 'three'
+import { getImage } from '../assets'
+import type {Light, Room} from '../world/plan'
+async function texture(key:string) {
+ const map=new T.Texture(await getImage(key))
+ map.flipY=false
+ map.needsUpdate=true
+ return map
+}
+async function layers(keys:string[]){
+ const pixels=new Uint8Array(512*512*4*keys.length)
+ const c=document.createElement('canvas');c.width=c.height=512
+ const ctx=c.getContext('2d',{willReadFrequently:true})!
+ const empty=['white','yard','screen','mirror']
+ await Promise.all(keys.map(async(key,i)=>{
+   if(empty.includes(key)){pixels.fill(255,i*1048576,(i+1)*1048576);return}
+   const src=await getImage('mats/'+key+'.webp')
+   ctx.drawImage(src,0,0,512,512)
+   pixels.set(ctx.getImageData(0,0,512,512).data,i*1048576)
+ }))
+ const map=new T.DataArrayTexture(pixels,512,512,keys.length)
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipMapLinearFilter;map.generateMipmaps=true
+ map.wrapS=map.wrapT=T.RepeatWrapping
+ map.anisotropy=4;map.needsUpdate=true
+ return map
+}
+export async function materials(keys:string[], lights:Light[]){
+ const [albedo,lightmap,street]=await Promise.all([layers(keys),texture('house/luz.webp'),texture('art/rua.webp')])
+ lightmap.minFilter=T.LinearFilter;lightmap.generateMipmaps=false
+ const uniforms={
+  uMap:{value:albedo},uLight:{value:lightmap},uWorld:{value:street},
+  uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
+  uFlash:{value:0},uFlashDir:{value:new T.Vector3(0,0,-1)},uAim:{value:0},uSignal:{value:0},uMist:{value:0},
+  uRes:{value:new T.Vector2()},uMapYard:{value:keys.indexOf('yard')},uScreen:{value:keys.indexOf('screen')},
+  uMirror:{value:keys.indexOf('mirror')},uDarkroom:{value:0}
+ }
+ const rooms=new Map<string,T.ShaderMaterial>()
+ function create(room:Room, bulb?:string) {
+  const id=room+(bulb??'')
+  if(rooms.has(id))return rooms.get(id)!
+  const localLights=lights.filter(l=>l.room===room).sort((a,b)=>b.strength-a.strength).slice(0,6)
+  const positions=Array.from({length:6},(_,i)=>{
+   const l=localLights[i]
+   return l?new T.Vector4(...l.at,l.sky?-l.strength:l.strength):new T.Vector4(0,0,0,0)
+  })
+  const m=new T.ShaderMaterial({
+   glslVersion:T.GLSL3,
+   side:T.DoubleSide,
+   uniforms:{...uniforms,uRoom:{value:1},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
+   vertexShader:`
+    in vec2 uv1;
+    in vec4 _tint;
+    in vec4 _bake;
+    in vec4 _finish;
+    out vec4 pigment;
+    out vec4 props;
+    out vec4 baked;
+    out vec2 tc;
+    out vec2 lm;
+    out vec3 p;
+    out vec3 n;
+    void main(){
+      pigment=vec4(_tint.rgb/255.,_tint.a);
+      props=_finish/vec4(255.,100.,255.,255.);
+      baked=_bake/255.;
+      tc=uv;
+      lm=uv1;
+      vec4 world=modelMatrix*vec4(position,1.);
+      p=world.xyz;
+      n=mat3(modelMatrix)*normal;
+      gl_Position=projectionMatrix*viewMatrix*world;
+    }
+   `,
+   fragmentShader:`
+    precision highp sampler2DArray;
+    in vec4 pigment;
+    in vec4 props;
+    in vec4 baked;
+    in vec2 tc;
+    in vec2 lm;
+    in vec3 p;
+    in vec3 n;
+    uniform sampler2DArray uMap;
+    uniform sampler2D uLight,uWorld;
+    uniform float uTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
+    uniform vec4 uSources[6];
+    uniform vec3 uFlashDir;
+    uniform vec2 uRes;
+    uniform int uMapYard,uScreen,uMirror;
+    out vec4 outColor;
+    float sat(float f){return clamp(f,0.,1.);}
+    float hash(vec2 a){
+      vec3 p3=fract(vec3(a.xyx)*.1031);
+      p3+=dot(p3,p3.yzx+33.33);
+      return fract((p3.x+p3.y)*p3.z);
+    }
+    vec3 curve(vec3 x) {
+      x=max(vec3(0.),x);
+      return (x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);
+    }
+    void main(){
+      if(!gl_FrontFacing && props.w<.5) discard;
+      vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);
+      float d=distance(cameraPosition,p);
+      vec3 V=(cameraPosition-p)/max(.001,d);
+      vec3 R=reflect(-V,N);
+      int layer=int(pigment.w+.5);
+      vec3 paint=texture(uMap,vec3(tc,float(layer))).rgb*pigment.rgb;
+      vec3 albedo=paint*paint;
+      vec3 data=lm.x<-.1?baked.rgb:texture(uLight,lm).rgb;
+      float ao=sat(data.b);
+      float lamp=data.r*data.r*4.61*uRoom*uPower;
+      float sky=data.g*data.g*5.18;
+      float g=props.x;
+      float fr=pow(1.-abs(dot(N,V)),4.);
+      vec3 sun=mix(vec3(.042,.09,.165),vec3(1.1,1.,.87),uDay);
+      vec3 gold=mix(vec3(1.16,.784,.487),vec3(.23,.59,.64),uBlue);
+      gold=mix(gold,vec3(1.65,.033,.016),uRed*uDarkroom);
+      vec3 indirect=mix(vec3(.018,.023,.03),vec3(.112,.108,.11),uDay);
+      indirect*=.22+.78*ao;
+      vec3 radiance=(lamp*gold*1.22+sky*sun*1.30+indirect);
+      vec3 base=albedo*radiance;
+      // Satin highlights from the same lights used to compute diffuse transport.
+      vec3 spec=vec3(0.);
+      if(g>.07){
+        for(int i=0;i<6;i++){
+          vec4 q=uSources[i];
+          if(q.w==0.)break;
+          vec3 L=q.xyz-p;
+          float d2=dot(L,L);
+          L*=inversesqrt(d2+.00001);
+          float fall=1./(.38+d2);
+          float t=sat(dot(R,L));
+          float width=mix(11.,99.,g);
+          vec3 color=q.w<0.?sun*sat(sky*2.):gold*uPower*uRoom*sat(lamp*2.);
+          spec+=color*(pow(t,width)*1.35+pow(t,6.)*.36)*fall*abs(q.w);
+        }
+      }
+      base+=spec*(.15+fr*.45)*g*(.4+paint.r);
+      base+=fr*g*(.006+.045*uDay+.025*lamp)*ao;
+      float glow=props.y*uEmit*uRoom*uPower;
+      if(props.y>.0)base=albedo*(vec3(1.34,.94,.56)*glow*(.47+.66*abs(dot(N,V)))+radiance*.035);
+      if(layer==uMapYard){
+        vec2 ray=vec2(dot(V,vec3(N.z,0.,-N.x)),V.y);
+        vec2 coord=vec2(.5+N.z*.106+N.x*.155+(p.x*N.z-p.z*N.x)*.018-ray.x*.181,
+                        .47-p.y*.021+ray.y*.44);
+        vec3 outview=texture(uWorld,clamp(coord,.002,.998)).rgb;
+        float streak=hash(vec2(floor(tc.x*180.),floor(tc.y*80.+uTime*5.)));
+        vec3 glaze=vec3(.011,.02,.025)*(1.+uDay)+fr*.05;
+        base=outview*outview*mix(vec3(.055,.087,.15),vec3(2.1,1.87,1.58),uDay)+glaze+streak*.006;
+        base+=uStorm*vec3(.54,.69,.83);
+      }
+      if(layer==uScreen){
+        float signal=hash(vec2(floor(tc.x*280.),floor(tc.y*214.)+floor(uTime*23.)*200.));
+        vec3 snow=vec3(.55,.75,.83)*(.09+signal*signal*.8)*(.8+.14*cos(tc.y*801.));
+        base=base*.14+snow*uSignal;
+      }
+      if(layer==uMirror){
+        vec3 outside=texture(uWorld,vec2(.48+.34*R.x,.45-.48*R.y)).rgb;
+        base=vec3(.039,.046,.045)+outside*radiance*.3;
+      }
+      if(uFlash>.001&&layer!=uMapYard){
+        float k=dot(-V,uFlashDir);
+        float disk=smoothstep(.852,.961,k)*.5+smoothstep(.97,.999,k)*.37+.095;
+        float fall=disk*(.12+.88*sat(dot(V,N)))*uFlash*(.35+.65*ao)/(.5+.295*d*d);
+        base+=albedo*vec3(1.2,1.15,.99)*fall*2.4;
+        base+=g*.15*fall*pow(sat(dot(V,R)),24.);
+      }
+      base+=albedo*uAim*(.15+.14*sin(uTime*3.));
+      base=mix(base,vec3(.025,.037,.047),sat((d-1.)*.004)*(.5+3.*uMist));
+      vec2 screen=gl_FragCoord.xy/uRes-.5;
+      base*=1.-.79*dot(screen,screen);
+      vec3 color=pow(curve(base*uBright),vec3(.46));
+      color=mix(color,vec3(dot(color,vec3(.24,.67,.09))),.175+uMist*.27);
+      color+=vec3(.003,.006,.009);
+      color+=(hash(gl_FragCoord.xy+floor(uTime*9.))-.5)*.016;
+      outColor=vec4(color,1.);
+    }
+   `})
+  rooms.set(id,m)
+  return m
+ }
+ return {uniforms,create,rooms}
+}
+
