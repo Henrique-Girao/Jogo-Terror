@@ -1,6 +1,6 @@
 import './ui/base.css'
-import {Menu} from './ui/menu'
-import {settings} from './simulation/save'
-const menu=new Menu(settings(),()=>{},()=>{},()=>{},()=>{},()=>{})
-menu.show('main')
-window.addEventListener('keydown',e=>menu.key(e))
+import './ui/panel.css'
+import './ui/hud.css'
+import './ui/scenes.css'
+import {Game} from './game'
+export const game=new Game()

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { softwareDevice } from './quality'
 import { getImage } from '../assets'
 import type {Light, Room} from '../world/plan'
 async function texture(key:string) {
@@ -21,7 +22,7 @@ async function layers(keys:string[]){
  const map=new T.DataArrayTexture(pixels,512,512,keys.length)
  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipMapLinearFilter;map.generateMipmaps=true
  map.wrapS=map.wrapT=T.RepeatWrapping
- map.anisotropy=4;map.needsUpdate=true
+ map.anisotropy=softwareDevice()?1:4;map.needsUpdate=true
  return map
 }
 export async function materials(keys:string[], lights:Light[]){
@@ -45,7 +46,8 @@ export async function materials(keys:string[], lights:Light[]){
   })
   const m=new T.ShaderMaterial({
    glslVersion:T.GLSL3,
-   side:T.DoubleSide,
+   side:T.FrontSide,
+   defines:softwareDevice()?{MOBILE_LITE:1}:{},
    uniforms:{...uniforms,uRoom:{value:1},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
    vertexShader:`
     in vec2 uv1;
@@ -99,8 +101,8 @@ export async function materials(keys:string[], lights:Light[]){
       return (x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);
     }
     void main(){
-      if(!gl_FrontFacing && props.w<.5) discard;
-      vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);
+      vec3 N=normalize(n);
+      if(props.w>.5 && dot(N,cameraPosition-p)<.0)N=-N;
       float d=distance(cameraPosition,p);
       vec3 V=(cameraPosition-p)/max(.001,d);
       vec3 R=reflect(-V,N);
@@ -122,6 +124,7 @@ export async function materials(keys:string[], lights:Light[]){
       vec3 base=albedo*radiance;
       // Satin highlights from the same lights used to compute diffuse transport.
       vec3 spec=vec3(0.);
+      #ifndef MOBILE_LITE
       if(g>.07){
         for(int i=0;i<6;i++){
           vec4 q=uSources[i];
@@ -137,6 +140,7 @@ export async function materials(keys:string[], lights:Light[]){
         }
       }
       base+=spec*(.15+fr*.45)*g*(.4+paint.r);
+       #endif
       base+=fr*g*(.006+.045*uDay+.025*lamp)*ao;
       float glow=props.y*uEmit*uRoom*uPower;
       if(props.y>.0)base=albedo*(vec3(1.34,.94,.56)*glow*(.47+.66*abs(dot(N,V)))+radiance*.035);
@@ -173,7 +177,9 @@ export async function materials(keys:string[], lights:Light[]){
       vec3 color=pow(curve(base*uBright),vec3(.46));
       color=mix(color,vec3(dot(color,vec3(.24,.67,.09))),.175+uMist*.27);
       color+=vec3(.003,.006,.009);
+      #ifndef MOBILE_LITE
       color+=(hash(gl_FragCoord.xy+floor(uTime*9.))-.5)*.016;
+      #endif
       outColor=vec4(color,1.);
     }
    `})

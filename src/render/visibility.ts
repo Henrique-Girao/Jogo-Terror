@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {Parts,softwareDevice,portalPlanes} from './quality'
 import {locate,levels,type Rect,type Room} from '../world/plan'
 type WindowRect=[number,number,number,number]
 interface Portal {a:Room;b:Room;corners:T.Vector3[];door?:string}
@@ -31,6 +32,8 @@ export class Visibility {
  private projection=new T.Matrix4()
  private p=new T.Vector4()
  private visible=new Set<string>()
+ private tiles=new Map<T.Mesh,Parts>()
+ private optimized=softwareDevice()
  constructor(private rects:Rect[]){}
  private clip(points:T.Vector3[],parent:WindowRect){
   const {p}=this
@@ -65,14 +68,20 @@ export class Visibility {
   if(room==='pantry')room='kitchen'
   if(room==='wc')room='dining'
   this.visible.clear()
+  const bounds=new Map<Room,WindowRect>()
   const visit=(r:Room,rect:WindowRect,path:Set<Room>)=>{
     this.visible.add(r)
+    const last=bounds.get(r)
+    bounds.set(r,last?[Math.min(rect[0],last[0]),Math.min(rect[1],last[1]),Math.max(rect[2],last[2]),Math.max(rect[3],last[3])]:rect)
     if(r==='kitchen')this.visible.add('pantry')
     if(r==='dining')this.visible.add('wc')
     for(const o of openings){
      if(o.a!==r&&o.b!==r)continue
      const other=o.a===r?o.b:o.a
      if(path.has(other))continue
+     if(other==='cellar'&&z>3.85&&y>1.04)continue
+     if(other==='attic'&&y<2.7)continue
+     if(other==='shop'&&y>.4&&r==='cellar')continue
      if(o.door){
       this.visible.add(o.door)
       if(!amount[o.door])continue
@@ -92,8 +101,16 @@ export class Visibility {
    if(y>1.62&&y<4.9&&x>.48){this.visible.add('hall');this.visible.add('landing')}
    if(y>4.68&&x<-.48){this.visible.add('landing');this.visible.add('attic')}
   }
+  const planes=new Map<Room,ReturnType<typeof portalPlanes>>()
   for(const o of objects){
-   o.visible=this.visible.has(o.userData.room)||this.visible.has(o.userData.part)
+   const id=o.userData.room
+   o.visible=this.visible.has(id)||this.visible.has(o.userData.part)
+   if(o.visible&&this.optimized&&!o.userData.part&&o.geometry.index&&o.geometry.index.count>2000){
+    if(!this.tiles.has(o))this.tiles.set(o,new Parts(o.geometry))
+    // Stair rails are intentionally assigned to the adjacent landing.
+    if(!planes.has(id))planes.set(id,portalPlanes(this.projection,id==='hall'||id==='landing'||id==='attic'?full:bounds.get(id)||full))
+    o.visible=this.tiles.get(o)!.update(planes.get(id)!)
+   }
   }
  }
 }

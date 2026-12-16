@@ -1,0 +1,28 @@
+import {browser,errors,url} from './browser.mjs'
+const {p,b,shot}=await browser(1240,720)
+p.on('console',m=>{if(m.type()==='warning')console.log('warning',m.text().slice(0,120))})
+const status=()=>p.evaluate(()=>({size:[document.querySelector('canvas').width,document.querySelector('canvas').height],pose:window.g?.s?.pose,locked:!!document.pointerLockElement,stage:window.g?.s.stage,frames:window.g?.world?.v?.renderer?.info.render.frame,panel:window.g?.ui.top?.name,focus:window.g?.world?.target?.id}))
+try{
+ await p.goto(url)
+ if(!url.startsWith('file:'))await p.evaluate(async()=>{window.g=(await import(document.querySelector('script[src*="/src/main.ts"]').src)).game})
+ await shot('fresh-title')
+ const then=Date.now()
+ await p.click('[data-action="new"]')
+ await p.waitForSelector('#hud:not([hidden])',{timeout:70000,state:'attached'})
+ console.log('Loaded',Date.now()-then,await status())
+ await p.waitForTimeout(1800)
+ await shot('first-hall')
+ console.log('Hall',await status())
+ await p.keyboard.down('w');await p.waitForTimeout(1140);await p.keyboard.up('w')
+ console.log('Walked',await status())
+ await p.keyboard.press('j');await p.waitForSelector('.journal')
+ await shot('first-tasks')
+ await p.keyboard.press('j')
+ await p.keyboard.press('p');await p.waitForSelector('.pause')
+ await shot('first-pause')
+ console.log('Paused',await status())
+ await p.click('[data-action=resume]')
+ await p.waitForTimeout(560)
+ console.log('Resumed',await status())
+}finally{await b.close()}
+if(errors.length)process.exitCode=1

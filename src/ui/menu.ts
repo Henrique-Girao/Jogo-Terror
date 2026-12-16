@@ -1,3 +1,4 @@
+import notices from '../third-party.txt?raw'
 import {asset} from '../assets'
 import {chapter,chapterLabels,type State} from '../simulation/progress'
 import {hasEnded,restore,storeSettings,type Settings} from '../simulation/save'
@@ -11,7 +12,8 @@ export const controlsPage=()=>`<h2>Como jogar</h2><div class="keys">${controls.m
  <p class="smallprint">Aproxime-se de um objeto e aponte o centro da tela para ele. Se o mouse estiver livre, arraste para olhar ou use as setas. No toque, deslize à esquerda para andar e à direita para olhar.</p>
  <p class="smallprint">O caderno reúne tarefas, novas pistas e dicas. O progresso é salvo automaticamente neste navegador.</p>`
 const credits=`<h2>Créditos</h2><div class="credits"><h3>Conceito e história original</h3><p>Henrique Girão</p><h3>Roteiro do jogo e desenvolvimento</h3><p>Codex · OpenAI</p><h3>Direção de arte</h3><p>Modelagem procedural, fotografia e ilustrações geradas para Casa Errada com OpenAI</p><h3>Som e vozes</h3><p>Composição e mixagem originais<br>Voz sintética Faber · Piper, português brasileiro</p><h3>Tecnologia</h3><p>Three.js · Rapier · Embree · Meshoptimizer</p><h3>Tipografia</h3><p>Cinzel · Cormorant Garamond · Alegreya<br>Alegreya Sans · IBM Plex Mono · Special Elite · Caveat</p>
- <p class="smallprint">Obra de ficção. Contém situações de tensão, luzes oscilantes e referências a violência e consumo de álcool.</p></div>`
+ <p class="smallprint">Obra de ficção. Contém situações de tensão, luzes oscilantes e referências a violência e consumo de álcool.</p>
+ <details class="notices"><summary>Licenças e atribuições</summary><pre></pre></details></div>`
 const options=(cfg:Settings)=>{
  const range=(key:keyof Settings,label:string,min=0,max=100,unit='%',step=1)=>`<label class="slider"><span>${label}</span><input type="range" min="${min}" max="${max}" value="${cfg[key]}" data-pref="${key}" step="${step}"><output data-unit="${unit}">${cfg[key]}${unit}</output></label>`
  const toggle=(key:keyof Settings,name:string)=>`<label class="toggle"><span>${name}</span><input type="checkbox" data-pref="${key}" ${cfg[key]?'checked':''}><i></i></label>`
@@ -129,6 +131,7 @@ export class Menu{
    }else content=(page==='credits'?credits:page==='options'?options(this.config):controlsPage())+arrow('back','Voltar')
    this.root.innerHTML=`${this.paused?'':`<div class="cover" style="background-image:url('${asset('art/casa.webp')}')"></div>`}<div class="submenu"><section class="menu-page ${page}">${content}</section></div>${tools}`
   }
+  if(page==='credits')el('pre',this.root).textContent=notices
   this.refreshButtons()
  }
  private specks(){

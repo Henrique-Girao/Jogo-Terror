@@ -1,0 +1,143 @@
+import {test} from 'node:test'
+import {strict as assert} from 'node:assert'
+import {existsSync,readFileSync} from 'node:fs'
+import {playRoute} from '../tools/route'
+import {actions,act,reduce,type Script,type Cue} from '../src/simulation/story'
+import {chapter,checklist,chores,current,fresh,go,has,normal,phases,shown,targetId,type State} from '../src/simulation/progress'
+import {papers} from '../src/simulation/papers'
+import {voices} from '../src/simulation/voices'
+import {Timeline} from '../src/simulation/timeline'
+import type {House} from '../src/world/plan'
+
+const house:House=JSON.parse(readFileSync('public/house/planta.json','utf8'))
+function complete(s:State,list:Script,option=0) {
+ const results:Cue[]=[]
+ const pending=[...list]
+ while(pending.length){
+  const q=pending.shift()!
+  if(q.kind==='pick')pending.unshift(...q.options[option].then)
+  if(q.kind==='page'){
+   assert.ok(papers[q.key],q.key)
+   if(q.flip)assert.ok(papers[q.key].verso?.length)
+  }
+  reduce(s,q)
+  results.push(q)
+ }
+ return results
+}
+
+test('A rota da porta à escada atravessa todos os capítulos com colisão e mira reais',async()=>{
+ const {s,stops,places}=await playRoute()
+ assert.equal(s.stage,'end')
+ assert.equal(s.pages.length,new Set(s.pages).size)
+ assert.ok(['post','news','photo','book','negative','print','pub','tag','pool','tape','tracks','file','radio','address','case'].every(id=>s.pages.includes(id)))
+ assert.ok(['attic','dining','kitchen','guest','spare','boiler','study','hall','laundry','darkroom'].every(id=>[...places].some(r=>r===id)))
+ assert.deepEqual([...new Set(stops.map(stop=>stop.stage))],phases.filter(p=>p!=='fall'&&p!=='end'))
+ assert.equal(new Set(stops.flatMap(stop=>stop.puzzles)).size,19)
+ assert.equal(stops.at(-1)?.id,'highLamp')
+ assert.ok(has(s,'storedDishes')&&has(s,'hung')&&has(s,'bulb')&&has(s,'steps'))
+})
+
+test('As seis tarefas podem ser concluídas em qualquer ordem',()=>{
+ const tasks=[['mail'],['bags','fridge'],['bags','pantry'],['sink'],['sash'],['hamper','washer']]
+ let orders=0
+ function permute(s:State,left:number[]){
+  if(left.length===0){
+   assert.ok(chores.every(k=>has(s,k)))
+   assert.equal(s.stage,'cook')
+   assert.equal(current(s).id,'stove')
+   orders++
+   return
+  }
+  for(const i of left){
+   const copy=structuredClone(s)
+   assert.equal(copy.stage,'home')
+   for(const id of tasks[i]){
+    if(id==='bags'&&has(copy,'bags'))continue
+    const available=checklist(copy).find(t=>t.id===id&&!t.done)
+    assert.ok(available,id)
+    complete(copy,actions(copy,id))
+   }
+   permute(copy,left.filter(n=>i!==n))
+  }
+ }
+ permute(fresh(),tasks.map((_,i)=>i))
+ assert.equal(orders,720)
+})
+test('Uma visita antecipada preserva itens e interações fora da ordem sugerida',()=>{
+ const s=fresh()
+ for(const id of ['pantry','washer','stove','highLamp','radio','album','directory','develop','steps','trunk','bulb','tv','viewer','stereo','meal']){
+  const script=actions(s,id)
+  assert.ok(!script.some(q=>q.kind==='puzzle'),id)
+  complete(s,script)
+ }
+ assert.equal(s.stage,'home')
+ assert.ok(has(s,'defer'))
+ assert.equal(shown(s,'spareBulb'),true)
+ assert.equal(shown(s,'steps'),true)
+ assert.equal(shown(s,'jacket'),false)
+ assert.equal(shown(s,'foreign'),false)
+ assert.equal(shown(s,'cassette'),false)
+ assert.equal(shown(s,'filmCan'),false)
+ assert.equal(s.pages.includes('case'),false)
+ assert.equal(s.pages.includes('tracks'),false)
+})
+test('Os dois caminhos das conversas chegam ao mesmo epílogo, sem antecipar a lembrança',()=>{
+ for(const i of [0,1]){
+  const s=fresh()
+  s.flags.push(...chores,'bags','basket')
+  go(s,'encounter')
+  const first=complete(s,actions(s,'visitor'),i)
+  assert.equal(s.stage,'archive')
+  go(s,'knock')
+  const second=complete(s,actions(s,'front'),i)
+  assert.equal(s.stage,'files')
+  go(s,'declare')
+  s.off.push('study')
+  s.flash=true
+  const last=complete(s,actions(s,'visitor'),i)
+  const lines=[...first,...second,...last].filter(q=>q.kind==='line')
+  assert.ok(!lines.some(q=>/homicídio|matei|a morte/i.test(q.text??'')))
+  assert.equal(lines.filter(q=>q.voice).at(-1)?.voice,'final')
+  assert.equal(voices.final[1],'Eu nunca me engano.')
+  assert.equal(s.stage,'quiet')
+  assert.ok(normal(s)&&!s.flash&&!s.off.length)
+  assert.equal(chapter(s),6)
+  assert.equal(targetId(s),'washer')
+  assert.equal(shown(s,'jacket'),false)
+  for(const id of ['washer','line','sink','steps','bulb']){
+   complete(s,actions(s,id))
+   assert.ok(normal(s))
+  }
+  assert.equal(targetId(s),'highLamp')
+ }
+})
+test('O caderno indica alvos existentes e as pistas apontam para mídias locais',()=>{
+ for(const key of phases.slice(0,-2)){
+  const s=fresh()
+  go(s,key)
+  for(const t of checklist(s)){
+   const f=house.focus.find(f=>f.id===t.id)
+   if(t.id!=='visitor')assert.ok(f,key+': '+t.id)
+   assert.ok(t.goal&&t.tip&&t.detail,key)
+   if(f)assert.ok(act(s,f).length,key)
+  }
+ }
+ for(const item of Object.values(papers))if(item.image)assert.ok(existsSync('public/'+item.image),item.image)
+})
+test('Avançar uma fala não pula a cena e sair interrompe as transições pendentes',async()=>{
+ const time=new Timeline()
+ let fraction=0
+ const fade=time.delay(1,v=>{fraction=v})
+ const short=time.delay(5,undefined,true)
+ time.tick(.25)
+ time.skip()
+ assert.equal(await short,true)
+ assert.equal(fraction,.25)
+ time.tick(.75)
+ assert.ok(await fade)
+ assert.equal(fraction,1)
+ const interrupted=time.delay(12)
+ time.cancel()
+ assert.equal(await interrupted,false)
+})

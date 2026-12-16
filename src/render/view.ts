@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import {softwareDevice,twoSidedCloth} from './quality'
 import {Visibility} from './visibility'
 import {materials} from './material'
 import {asset,getJSON} from '../assets'
@@ -19,7 +20,7 @@ export class View {
  objects:T.Mesh[]=[]
  light=new Map<Room,number>()
  constructor(public canvas:HTMLCanvasElement){
-  this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+  this.renderer=new T.WebGLRenderer({canvas,antialias:!softwareDevice(),alpha:false,powerPreference:'high-performance'})
   this.renderer.setClearColor(0x0d0e10)
   this.camera.rotation.order='YXZ'
  }
@@ -43,6 +44,7 @@ export class View {
   for(const o of all){
    const {room,part}=o.userData
    const g=part?this.moving.get(part):null
+   twoSidedCloth(o.geometry)
    o.material=this.mat.create(room)
    if(g){
     g.object.add(o)

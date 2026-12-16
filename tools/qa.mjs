@@ -1,0 +1,23 @@
+import {spawn} from 'node:child_process'
+import {createServer} from 'vite'
+import {mkdirSync} from 'node:fs'
+import {once} from 'node:events'
+
+/** End-to-end checks use an isolated dev server. Only public game actions and test fixtures are used. */
+const server=await createServer({server:{host:'127.0.0.1',port:3704,open:false},logLevel:'error'})
+const run=async(name,...args)=>{
+ console.log('\n'+name)
+ const task=spawn(process.execPath,[...args,name],{stdio:'inherit',env:{...process.env,GAME_URL:server.resolvedUrls.local[0]}})
+ const [code,signal]=await once(task,'exit')
+ if(code!==0)throw new Error(name+' · '+(signal||code))
+}
+try{
+ mkdirSync('.cache',{recursive:true})
+ await server.listen()
+ await run('tools/route.ts','--import','tsx')
+ await run('tools/first-run.mjs')
+ await run('tools/campaign.mjs')
+ if(process.argv.includes('--portable'))await run('tools/offline-test.mjs')
+}finally{
+ await server.close()
+}

@@ -1,0 +1,239 @@
+import * as T from 'three'
+import {View} from './view'
+import {Visitor} from './visitor'
+import {Walk,actual,viewpoint,direction,dist,aim,type Motion} from '../simulation/walk'
+import {chores,has,householdTime,between,normal,until,since,shown,targetId,usable,type State} from '../simulation/progress'
+import type {Settings} from '../simulation/save'
+import type {Soundtrack} from '../simulation/audio'
+import type {Controller} from '../ui/input'
+import type {Hud} from '../ui/hud'
+import {type Vec,type Room,type Focus,levels} from '../world/plan'
+
+type Frame={eye:Vec;yaw:number;pitch:number;roll?:number;fov?:number}
+const {lerp,clamp}=T.MathUtils
+const approach=(v:number,t:number,rate:number,dt:number)=>lerp(v,t,1-Math.exp(-rate*dt))
+export const arrival:Vec=[-.568,0,3.71]
+const talkingPoint:Focus={id:'visitor',kind:'story',room:'hall',at:[arrival[0],1.17,arrival[2]],size:[.66,2.18,.4],radius:5.87,yaw:0}
+export const guestReady=(s:State)=>s.stage==='encounter'||s.stage==='declare'
+const mirrorPoint:Vec=[.08,3.1,4.33]
+const clockRate=Math.PI/30
+
+export class HouseRuntime{
+ walk!:Walk
+ visitor:Visitor
+ moving:Motion={}
+ camera?:Frame
+ mode:'free'|'talk'|'hidden'|'fade'|'fall'='free'
+ actor?:{at:Vec;yaw:number;gait:number;light:number;tilt:number}
+ get eye(){return viewpoint(this.state.pose.at,this.height+this.headBob)}
+ room:Room='hall'
+ target?:Focus
+ height=1.609
+ headBob=0
+ lamp=0
+ storm=0
+ dark=0
+ blue=0
+ red=0
+ edge=0
+ shake=0
+ time=0
+ headSway=0
+ private pos=new T.Vector3()
+ private vy=0
+ private stride=0
+ private speed=0
+ private drift=0
+ private oldYaw=0
+ private stepCounter=.17
+ private flash=0
+ private energy=1
+ private waking=1
+ private auto=1
+ private frameCount=0
+ private sample=0
+ private software=false
+ private focusId=''
+ private fov=67
+ private previousFov=0
+ constructor(public v:View,private state:State,private cfg:Settings){
+  this.visitor=new Visitor(v.scene)
+  const gl=v.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
+  if(ext)this.software=/swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+  if(this.software)this.auto=.5
+ }
+ async load(){
+  await Promise.all([this.v.load(),this.visitor.load()])
+  this.v.house.focus.push(talkingPoint)
+  this.walk=new Walk(this.v.house)
+  this.resize()
+ }
+ resize(){
+  const res=this.cfg.resolution/100||this.auto
+  this.v.resize(res)
+ }
+ adapt(dt:number){
+  if(this.cfg.resolution||dt<=0)return
+  this.frameCount++
+  this.sample+=dt
+  if(this.frameCount>=50||this.frameCount>5&&this.sample>1.61){
+   const avg=this.sample/this.frameCount
+   const old=this.auto
+   if(avg>.043)this.auto=Math.max(this.software?.32:.48,old-.135)
+   else if(avg<.019)this.auto=Math.min(this.software?.6:1,old+.05)
+   if(old!==this.auto)this.resize()
+   this.sample=this.frameCount=0
+  }
+ }
+ reset(s:State){
+  this.state=s;this.moving={};this.mode='free';this.actor=undefined;this.camera=undefined;this.visitor.hide()
+  this.lamp=this.dark=this.blue=this.red=this.shake=this.storm=this.edge=0
+  this.time=s.elapsed
+  this.target=undefined
+  this.height=1.609;this.headBob=this.headSway=this.vy=this.stride=this.speed=this.drift=0
+  this.oldYaw=s.pose.yaw;this.room=this.walk.room(s.pose.at);this.fov=this.cfg.fov
+  this.furnish(1,true);this.light(1,true);this.updateCamera(.5,true)
+ }
+ setPose(at:Vec,face:Vec){
+  const p=this.state.pose
+  p.at=[...at];Object.assign(p,aim(viewpoint(at),face));this.oldYaw=p.yaw
+  this.height=1.609;this.headSway=this.headBob=0;this.speed=0
+  this.room=this.walk.room(at);this.walk.sync(this.moving,at)
+ }
+ private isUsable=(f:Focus)=>{
+  const s=this.state
+  if(f.id==='visitor')return guestReady(s)&&this.room==='hall'&&Math.abs(s.pose.at[1])<.29
+  if(f.id==='highLamp'&&s.stage==='height'&&s.pose.at[1]<2.66)return false
+  return usable(s,f,f.part?this.walk.parts.get(f.part)?.type:undefined)
+ }
+ select(){
+  const {pose}=this.state
+  this.focusId=targetId(this.state)
+  this.target=this.walk.select(this.eye,direction(pose.yaw,pose.pitch),this.moving,this.isUsable,this.focusId)
+  return this.target
+ }
+ hint(hud:Hud){
+  hud.pin()
+  if(!this.cfg.hints||this.target||!this.focusId||this.mode!=='free')return
+  const s=this.state
+  const focus=this.v.house.focus.find(f=>f.id===this.focusId)
+  if(!focus||!this.isUsable(focus))return
+  const eye=this.eye
+  const at=actual(focus,this.walk.parts,this.moving).at
+  if(focus.room!==this.room&&focus.room!=='pantry'&&focus.id!=='highLamp')return
+  const gap=dist(eye,at)
+  if(gap>5.31||s.areaTime<4&&gap>3.4)return
+  const {yaw,pitch}=aim(eye,at)
+  if(!this.walk.visible(eye,direction(yaw,pitch),Math.max(.01,gap-.16),this.moving,focus.part))return
+  const {x,y,z}=this.pos.fromArray(at).project(this.v.camera)
+  if(Math.abs(x)<.97&&Math.abs(y)<.89&&z<1&&z>0)hud.pin((x+1)*50,(1-y)*50)
+ }
+ move(c:Controller,sound:Soundtrack,dt:number,allow:boolean){
+  const input=c.axis(dt),p=this.state.pose
+  if(allow){
+   p.yaw+=input.a
+   p.pitch=clamp(p.pitch+input.b,-1.55,1.51)
+  }
+  const magnitude=allow?Math.hypot(input.x,input.z):0
+  const amount=Math.min(1,magnitude)
+  const low=allow&&input.low
+  const speed=(low?1.16:input.quick?3.67:2.17)*amount
+  const forward=-input.z/Math.max(magnitude,1),side=input.x/Math.max(magnitude,1)
+  const a=p.yaw
+  const before=p.at
+  if(magnitude>.05){
+   const step=speed*dt
+   p.at=this.walk.move(before,(Math.cos(a)*side+Math.sin(a)*forward)*step,(Math.cos(a)*forward-Math.sin(a)*side)*step)
+  }
+  const delta=dist(p.at,before)
+  this.room=this.walk.room(p.at)
+  this.speed=approach(this.speed,Math.min(delta/dt,4.5),13,dt)
+  const onSteps=Math.abs(before[1]-p.at[1])>.0001
+  this.stepCounter+=delta
+  const stride=onSteps?.477:low?.56:input.quick?.91:.795
+  if(this.stepCounter>stride){
+   this.stepCounter=0
+   sound.foot(this.room,low?.44:input.quick?1.24:.92,onSteps)
+  }
+  this.stride+=delta*Math.PI/stride
+  const motion=this.cfg.motion?Math.min(this.speed*.45,1):0
+  this.headBob=(-Math.cos(this.stride*2)*.017*motion)
+  this.headSway=approach(this.headSway,Math.sin(this.stride)*motion*.006+clamp((p.yaw-this.oldYaw)*-.045,-.009,.009)*motion,13,dt)
+  this.oldYaw=p.yaw
+  this.height=approach(this.height,low?1.097:1.609,13,dt)
+ }
+ furnish(dt:number,init=false){
+  const s=this.state,time=householdTime(s)
+  for(const [id,{object,def}] of this.v.moving){
+   if(def.type==='clock'){
+    object.rotation.z=id==='clockHour'?-(time.h+time.m/60)*Math.PI/6:id==='clockMin'?-time.m*clockRate:
+     between(s,'stopped','quiet')?.095:Math.sin(this.time*Math.PI)*.15
+    continue
+   }
+   const show=def.type==='show'
+   const goal=show?Number(id==='fire'?this.lamp>.2:shown(s,id)):id.startsWith('sw')?Number(s.off.includes(def.room)):s.motion[id]||0
+   let t=this.moving[id]??0
+   if(t===goal&&!init&&this.moving[id]!==undefined)continue
+   const max=dt*(def.type==='slide'?2.82:def.type==='hinge'?2.07:3.1)
+   t=init||show||Math.abs(t-goal)<=max?goal:t+Math.sign(goal-t)*max
+   this.moving[id]=t;this.v.set(id,t)
+  }
+  this.walk.sync(this.moving,s.pose.at)
+ }
+ private light(dt:number,init=false){
+  const u=this.v.mat.uniforms,s=this.state,t=this.time
+  const danger=between(s,'danger','attic'),out=s.stage==='blackout',blue=between(s,'blackout','quiet')
+  const power=out?.001:danger?.083:blue?.535:s.stage==='signal'?.464:s.stage==='portrait'?.39:between(s,'stopped','signal')?.73:1
+  const daylight=s.stage==='home'?1-.089*chores.filter(k=>has(s,k)).length:s.stage==='cook'?.274:s.stage==='meal'?.158:0
+  this.waking=init?daylight:approach(this.waking,daylight,1.45,dt)
+  this.energy=init?power:approach(this.energy,power,out?16:2.3,dt)
+  this.flash=approach(this.flash,s.flash&&this.mode==='free'?1:0,17,dt)
+  u.uDay.value=this.waking
+  u.uStorm.value=this.storm*(this.cfg.safe?.32:1)
+  u.uPower.value=this.energy*(1-this.dark)*(this.shake&&this.cfg.safe?.93:1)
+  u.uBright.value=this.cfg.bright*.01
+  u.uBlue.value=this.mode==='talk'?.63:blue?.31+this.blue*.42:between(s,'stopped','blackout')?.127:0
+  u.uDarkroom.value=this.red
+  u.uFlash.value=this.flash
+  u.uMist.value=normal(s)?0:blue?.56:.23
+  u.uSignal.value=s.stage==='signal'||(normal(s)&&s.motion.television)?1:0
+  for(const [room,m] of this.v.mat.rooms){
+   let value=s.off.includes(room)?.026:1
+   if(blue&&this.mode!=='talk'){
+    if(room==='hall'||room==='landing')value*=.82
+    if(room==='guest'&&danger)value=.017
+    if(room==='darkroom'&&s.stage==='expose')value*=.67
+   }
+   m.uniforms.uRoom.value=init?value:approach(m.uniforms.uRoom.value,value,19,dt)
+  }
+ }
+ updateCamera(dt:number,instant=false){
+  const {pose}=this.state
+  const cam=this.camera
+  const yaw=cam?.yaw??pose.yaw
+  const pitch=cam?.pitch??pose.pitch
+  const shake=this.cfg.motion?this.shake:0
+  this.v.pose(cam?.eye??this.eye,yaw+Math.sin(this.time*37)*shake*.017,pitch+Math.sin(this.time*42)*shake*.012,(cam?.roll??this.headSway)+shake*.023)
+  const desired=cam?.fov??this.cfg.fov
+  this.fov=instant?desired:approach(this.fov,desired,3,dt)
+  const target=this.fov+(this.camera?0:Math.max(0,1-innerWidth/innerHeight)*22)
+  if(Math.abs(this.previousFov-target)>.02){
+   this.previousFov=target;this.v.camera.fov=target;this.v.camera.updateProjectionMatrix()
+  }
+ }
+ render(dt:number,talking:boolean,draw=true){
+  const s=this.state
+  this.time+=dt
+  const actor=this.actor
+  if(actor){
+   this.visitor.place(actor.at,actor.yaw)
+   this.visitor.update(dt,talking,actor.gait,actor.light,actor.tilt)
+  }else if(guestReady(s)&&this.mode==='free'){
+   const yaw=Math.atan2(s.pose.at[0]-arrival[0],s.pose.at[2]-arrival[2])
+   this.visitor.place(arrival,yaw)
+   this.visitor.update(dt,false,0,.435,.07)
+  }else this.visitor.hide()
+  this.light(dt);this.updateCamera(dt)
+  if(draw)this.v.draw(this.time)
+ }
+}

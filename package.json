@@ -10,7 +10,9 @@
     "build": "npm run typecheck && vite build && node tools/portable.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --import tsx --test tests/*.test.ts",
-    "bake": "node --import tsx tools/compile.ts"
+    "bake": "node --import tsx tools/compile.ts",
+    "test:game": "node tools/qa.mjs",
+    "notices": "node tools/notices.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.3",
