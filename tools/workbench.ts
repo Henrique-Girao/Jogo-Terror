@@ -1,5 +1,7 @@
 import '../src/ui/base.css'
 import '../src/ui/panel.css'
+import {puzzles as fns,puzzle} from '../src/ui/puzzles'
+import type {Puzzle} from '../src/simulation/story'
 import {settings} from '../src/simulation/save'
 import {fresh} from '../src/simulation/progress'
 import {Panels} from '../src/ui/panel'
@@ -17,8 +19,9 @@ function open(key:string){
  if(key==='journal')return journal(ui)
  if(key==='clues')return journal(ui,'clues')
  if(key==='map')return journal(ui,'map')
- if(papers[key])return examine(ui,key,!!papers[key].verso)
- // device
+ if(key.startsWith('page-'))return examine(ui,key.slice(5),!!papers[key.slice(5)].verso)
+ if(Object.hasOwn(fns,key))void puzzle(ui,key as Puzzle)
+ else if(papers[key])return examine(ui,key,!!papers[key].verso)
 }
 Object.assign(window,{ui,openPanel:open})
 document.addEventListener('keydown',e=>ui.key(e))

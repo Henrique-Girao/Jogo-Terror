@@ -14,6 +14,8 @@ export interface Host {
  fx:(id:Fx)=>void
  voice:(id:Voice)=>Promise<boolean>
  cancelVoice:()=>void
+ dtmf?:(key:string)=>void
+ hiss?:(amount:number)=>void
 }
 
 // Nested pages keep their DOM, scroll and focus while a photograph is being examined.
