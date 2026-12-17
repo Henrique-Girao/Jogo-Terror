@@ -9,6 +9,7 @@ export const roomNames = {
  master:'Meu quarto', guest:'Quarto de hóspedes', landing:'Corredor de cima', spare:'Quarto dos fundos', bath:'Banheiro', linen:'Rouparia', attic:'Sótão'
 }
 export type Room = keyof typeof roomNames
+export const portableLamps=new Set(['hallLamp','reading','dinnerLamp','upperLamp','bedside','bedsideB','guestLamp','guestTable','archiveLamp','atticLamp'])
 export type Stair = {x:number, near:number,far:number,width:number,base:number,top:number}
 export const stairs:Stair[] = [
  {x:1.32,near:3.8,far:-1,width:1.53,base:levels[0],top:0},

@@ -174,3 +174,28 @@ test('As falas do roteiro têm som local e legenda em português',()=>{
   assert.ok(existsSync('public/sound/'+key+'.mp3'),key)
  }
 })
+test('Cada abajur possui um circuito próprio salvo à parte da luz de teto',async()=>{
+ const {portableLamps}=await import('../src/world/plan')
+ const {decodeSave}=await import('../src/simulation/save')
+ const lamps=house.lights.filter(l=>l.bulb)
+ assert.deepEqual(new Set(lamps.map(l=>l.bulb)),portableLamps)
+ for(const {bulb,room} of lamps){
+  const s=fresh()
+  const point=house.focus.find(o=>o.id===bulb)!
+  const ceiling=house.focus.find(o=>o.kind==='switch'&&o.room===room&&o.id.startsWith('sw'))!
+  assert.equal(point.kind,'switch')
+  act(s,point)
+  assert.deepEqual(s.off,[bulb])
+  act(s,ceiling)
+  assert.deepEqual(s.off,[bulb,room])
+  const saved=decodeSave(JSON.stringify(s))!
+  assert.deepEqual(saved.off,s.off)
+  act(s,point)
+  assert.deepEqual(s.off,[room])
+  go(s,'blackout')
+  act(s,point)
+  assert.deepEqual(s.off,[room])
+  go(s,'quiet')
+  assert.deepEqual(s.off,[])
+ }
+})

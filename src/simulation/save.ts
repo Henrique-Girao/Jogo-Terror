@@ -1,5 +1,5 @@
 import {fresh,phases,type State,type Snapshot,type Phase} from './progress'
-import {roomNames,grade,defaultPose,type Room,type Vec} from '../world/plan'
+import {roomNames,portableLamps,grade,defaultPose,type Room,type Vec} from '../world/plan'
 import {papers} from './papers'
 
 const saveKey='casa-errada/campanha-v1',configKey='casa-errada/opcoes-v1',endingKey='casa-errada/desfecho'
@@ -103,7 +103,7 @@ export function decodeSave(text:string):State|null{
  s.seen=identifiers(raw.seen)
  s.visited=identifiers(raw.visited).filter(knownRoom)
  if(!s.visited.length)s.visited=['hall']
- s.off=identifiers(raw.off).filter(knownRoom)
+ s.off=identifiers(raw.off).filter(k=>knownRoom(k)||portableLamps.has(k))
  s.flash=raw.flash===true
  for(const key of ['date','areaTime','elapsed','deaths'] as const){
   const v=raw[key]

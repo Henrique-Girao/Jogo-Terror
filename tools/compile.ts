@@ -66,13 +66,24 @@ for(const f of faces){
 const height=Math.max(4,Math.ceil((ay+max)/4)*4)
 console.log('Light atlas',width,height,faces.length,'faces,',samples,'points')
 if(height>8192)throw new Error('Light atlas overflow')
-const points=new Float32Array(6*samples)
+// A sample stores the two switchable lamps belonging to its room.
+// Light IDs are 1-based. Keep both the direct and indirect fractions.
+const named=house.lights.filter(l=>l.bulb)
+if(named.length>15)throw new Error('Too many switched lamps in the light bake')
+const channels=new Map(house.rooms.map(({room})=>{
+ const ids=named.filter(l=>l.room===room).map(l=>named.indexOf(l)+1)
+ if(ids.length>2)throw new Error('More than two lamps in '+room)
+ return [room,[ids[0]??0,ids[1]??0]]
+}))
+const points=new Float32Array(8*samples)
 for(const m of models){
  const {start,lightuv}=attrs.get(m)!
  if(m.density>0&&!m.part&&(m.g.type==='BoxGeometry'||m.g.type==='PlaneGeometry'))continue
  const pos=m.g.getAttribute('position'),normal=m.g.getAttribute('normal')
+ const [first,second]=channels.get(m.room)!
  for(let i=0;i<count(m);i++){
-  const k=(start+i)*6
+  const k=(start+i)*8
+  points[k+6]=first;points[k+7]=second
   points[k]=pos.getX(i);points[k+1]=pos.getY(i);points[k+2]=pos.getZ(i)
   points[k+3]=normal.getX(i);points[k+4]=normal.getY(i);points[k+5]=normal.getZ(i)
   lightuv[i*2]=-1
@@ -80,6 +91,7 @@ for(const m of models){
 }
 for(const f of faces){
  const {x,y,w,h,du,dv,p,n,id,m,start}=f
+ const [first,second]=channels.get(m.room)!
  const uv=attrs.get(m)!.lightuv
  for(let i=0;i<4;i++){
   uv[(id+i)*2]=(x+.5+(i%2)*(w-1))/width
@@ -87,7 +99,8 @@ for(const f of faces){
  }
  const insetU=Math.min(.24,.012/du.length()),insetV=Math.min(.24,.012/dv.length())
  for(let v=0;v<h;v++)for(let u=0;u<w;u++){
-   const i=(start+v*w+u)*6
+   const i=(start+v*w+u)*8
+   points[i+6]=first;points[i+7]=second
    const a=Math.min(1-insetU,Math.max(insetU,u/(w-1))),b=Math.min(1-insetV,Math.max(insetV,v/(h-1)))
    points[i]=p.x+a*du.x+b*dv.x;points[i+1]=p.y+a*du.y+b*dv.y;points[i+2]=p.z+a*du.z+b*dv.z
    points[i+3]=n.x;points[i+4]=n.y;points[i+5]=n.z
@@ -95,29 +108,33 @@ for(const f of faces){
 }
 fs.writeFileSync('.cache/tris.bin',new Float32Array(tris));tris.length=0
 fs.writeFileSync('.cache/points.bin',points)
-fs.writeFileSync('.cache/lights.bin',new Float32Array(house.lights.flatMap(l=>[...l.at,l.strength,l.radius,...(l.sky??[0,0,0])])))
-if(!noBake)execFileSync('.cache/light',[process.env.RAYS??(fast?'2':'18')],{stdio:'inherit'})
-const colors=noBake?Buffer.alloc(samples*3,120):fs.readFileSync('.cache/colors.bin')
+fs.writeFileSync('.cache/lights.bin',new Float32Array(house.lights.flatMap(l=>[...l.at,l.strength,l.radius,...(l.sky??[0,0,0]),named.indexOf(l)+1])))
+if(!noBake)execFileSync('.cache/light',[process.env.RAYS??(fast?'2':'64')],{stdio:'inherit'})
+const colors=noBake?Buffer.alloc(samples*5,120):fs.readFileSync('.cache/colors.bin')
+if(colors.length!==samples*5)throw new Error('Incompatible light bake')
 const atlas=Buffer.alloc(width*height*3)
+const lampMask=Buffer.alloc(width*height*3)
 for(const f of faces){
  const {x,y,w,h,start}=f
  for(let v=-1;v<=h;v++)for(let u=-1;u<=w;u++){
    const a=(y+v)*width+(x+u),b=start+Math.max(0,Math.min(h-1,v))*w+Math.max(0,Math.min(w-1,u))
-   for(let c=0;c<3;c++){
-    const j=b*3+c
+   for(let c=0;c<5;c++){
+    const j=b*5+c
     let val=colors[j]
     if(v>0&&u>0&&v<h-1&&u<w-1){
      let total=val*3,weight=3
      for(const off of [-w,w,-1,1,-w-1,-w+1,w-1,w+1]){
-      const s=colors[j+off*3],k=Math.abs(s-val)<(c===2?75:30)?1:.04
+      const s=colors[j+off*5],k=Math.abs(s-val)<(c===2?75:30)?1:.04
       total+=s*k;weight+=k
      }
      val=total/weight
     }
-    atlas[3*a+c]=Math.round(val)
+    if(c<3)atlas[3*a+c]=Math.round(val)
+    else lampMask[3*a+c-3]=Math.round(val)
    }
  }
 }
+await sharp(lampMask,{raw:{width,height,channels:3}}).webp({lossless:true,effort:3}).toFile(out+'abajures.webp')
 await sharp(atlas,{raw:{width,height,channels:3}}).webp({lossless:true,effort:3}).toFile(out+'luz.webp')
 const doc=new Document(),buf=doc.createBuffer(),scene=doc.createScene()
 const byte=(x:number)=>Math.min(255,Math.max(0,Math.round(x)))
@@ -140,12 +157,14 @@ for(const [name,list] of meshes){
   for(let i=0;i<n;i++){
    const ix=k+i
    diffuse.set([byte(c.r*255),byte(c.g*255),byte(c.b*255),tx],ix*4)
+   let second=0
    if(a.lightuv[i*2]<0){
-    const o=3*(a.start+i)
+    const o=5*(a.start+i)
     if(a.start+i>=vertexSamples)throw Error('Invalid vertex bake')
-    light.set([colors[o],colors[o+1],colors[o+2],255],ix*4)
+    light.set([colors[o],colors[o+1],colors[o+2],colors[o+3]],ix*4)
+    second=colors[o+4]
    }
-   props.set([byte((s.spec??.08)*255),byte((s.glow??0)*100),s.unlit?255:0,s.two?255:0],ix*4)
+   props.set([byte((s.spec??.08)*255),byte((s.glow??0)*100),second,s.two?255:0],ix*4)
   }
   k+=n
   g.dispose()

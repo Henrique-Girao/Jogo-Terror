@@ -1,5 +1,5 @@
 import {has,mark,addPage,canRingEvan,displacedPortrait,since,until,between,go,reconcile, type Phase,type State} from './progress'
-import type {Focus} from '../world/plan'
+import {portableLamps,type Focus} from '../world/plan'
 import type {Voice} from './voices'
 export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'mist'|'screen'|'power'|'files'|'lab'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
 export type Fx='letter'|'tick'|'zip'|'pour'|'beep'|'open'|'water'|'latch'|'wash'|'creak'|'page'|'switch'|'dryer'|'impact'|'click'|'steps'|'dial'|'busy'|'hang'|'answer'|'knock'|'hum'|'drop'|'blackout'|'static'|'flash'|'dinner'|'night'|'quiet'|'chime'|'breathe'|'tray'|'snap'|'appear'|'vanish'|'reverse'|'floor'|'safe'|'rustle'|'stool'
@@ -210,7 +210,10 @@ const verbs:Record<string,string>={tap:'Fechar torneira',glass:'Limpar o espelho
 export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:string){
  if(f.text)return f.text
  const id=f.id
- if(f.kind==='switch')return s.off.includes(f.room)?'Acender luz':'Apagar luz'
+ if(f.kind==='switch'){
+  const lamp=portableLamps.has(id)
+  return (s.off.includes(lamp?id:f.room)?'Acender ':'Apagar ')+(lamp?'abajur':'luz')
+ }
  if(f.kind==='door'||f.kind==='drawer'){
   const what=f.kind==='drawer'?'a gaveta':['wardrobe','wardrobeR','myCloset','myClosetR'].includes(id)?'o guarda-roupa':'a porta'
   return (s.motion[id]?'Fechar ':'Abrir ')+what
@@ -240,8 +243,9 @@ export function act(s:State,f:Pick<Focus,'text'|'hint'|'kind'|'id'|'room'>):Scri
  if(f.kind==='look')return [say(f.hint??'')]
  if(f.kind==='switch'){
   if(s.stage==='blackout')return [fx('switch'),say('Sem energia.')]
-  if(s.off.includes(f.room))s.off=s.off.filter(k=>k!==f.room)
-  else s.off.push(f.room)
+  const circuit=portableLamps.has(f.id)?f.id:f.room
+  if(s.off.includes(circuit))s.off=s.off.filter(k=>k!==circuit)
+  else s.off.push(circuit)
   return [fx('switch')]
  }
  if(f.kind==='drawer'||f.kind==='door')return againstDoor(s,f as Focus)

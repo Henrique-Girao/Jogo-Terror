@@ -26,16 +26,16 @@ async function layers(keys:string[]){
  return map
 }
 export async function materials(keys:string[], lights:Light[]){
- const [albedo,lightmap,street]=await Promise.all([layers(keys),texture('house/luz.webp'),texture('art/rua.webp')])
+ const [albedo,lightmap,street,mask]=await Promise.all([layers(keys),texture('house/luz.webp'),texture('art/rua.webp'),texture('house/abajures.webp')])
  // Baked reflected views avoid a recursive render pass for oxidized, soft mirrors.
  const reflected=new Map<string,T.Texture>()
  await Promise.all(['attic','bath','master','wc'].map(async id=>{
   const img=await texture('art/mirror-'+id+'.webp')
   reflected.set(id,img)
  }))
- lightmap.minFilter=T.LinearFilter;lightmap.generateMipmaps=false
+ for(const tex of [lightmap,mask]){tex.minFilter=T.LinearFilter;tex.generateMipmaps=false}
  const uniforms={
-  uMap:{value:albedo},uLight:{value:lightmap},uWorld:{value:street},
+  uMap:{value:albedo},uLight:{value:lightmap},uMask:{value:mask},uWorld:{value:street},
   uBulb:{value:new T.Vector4(0,0,0,0)},
   uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
   uFlash:{value:0},uFlashDir:{value:new T.Vector3(0,0,-1)},uAim:{value:0},uSignal:{value:0},uMist:{value:0},
@@ -44,10 +44,17 @@ export async function materials(keys:string[], lights:Light[]){
   uInFrame:{value:keys.indexOf('p6')},uRainTime:{value:0}
  }
  const rooms=new Map<string,T.ShaderMaterial>()
+ const switches=new Map<string,string[]>()
  function create(room:Room, bulb?:string) {
   const id=room+(bulb??'')
   if(rooms.has(id))return rooms.get(id)!
   const localLights=lights.filter(l=>l.room===room).sort((a,b)=>b.strength-a.strength).slice(0,6)
+  // Keep the authored order in lockstep with the two channels of the bake.
+  const lamps=lights.filter(l=>l.room===room&&l.bulb)
+  switches.set(id,lamps.map(l=>l.bulb!))
+  function source(l?:Light){
+   return l?new T.Vector4(...l.at,localLights.indexOf(l)):new T.Vector4(0,-99,0,-1)
+  }
   const positions=Array.from({length:6},(_,i)=>{
    const l=localLights[i]
    return l?new T.Vector4(...l.at,l.sky?-l.strength:l.strength):new T.Vector4(0,0,0,0)
@@ -56,7 +63,7 @@ export async function materials(keys:string[], lights:Light[]){
    glslVersion:T.GLSL3,
    side:T.FrontSide,
    defines:{...(softwareDevice()?{MOBILE_LITE:1}:{}),...(room==='hall'?{HOUSE_PORTRAIT:keys.indexOf('p6')}:{})},
-   uniforms:{...uniforms,uReflection:{value:reflected.get(room)??street},uRoom:{value:1},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
+   uniforms:{...uniforms,uReflection:{value:reflected.get(room)??street},uRoom:{value:1},uLamps:{value:new T.Vector2(1,1)},uLampA:{value:source(lamps[0])},uLampB:{value:source(lamps[1])},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
    vertexShader:`
     uniform float uInFrame;
     in vec2 uv1;
@@ -96,9 +103,10 @@ export async function materials(keys:string[], lights:Light[]){
     in vec3 p;
     in vec3 n;
     uniform sampler2DArray uMap;
-    uniform sampler2D uLight,uWorld,uReflection;
+    uniform sampler2D uLight,uWorld,uReflection,uMask;
     uniform float uTime,uRainTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
-    uniform vec4 uSources[6],uBulb;
+    uniform vec4 uSources[6],uBulb,uLampA,uLampB;
+    uniform vec2 uLamps;
     uniform vec3 uFlashDir;
     uniform vec2 uRes;
     uniform int uMapYard,uScreen,uMirror;
@@ -124,7 +132,16 @@ export async function materials(keys:string[], lights:Light[]){
       vec3 albedo=paint*paint;
       vec3 data=lm.x<-.1?baked.rgb:texture(uLight,lm).rgb;
       float ao=sat(data.b);
-      float lamp=data.r*data.r*4.61*uRoom*uPower;
+      vec2 change=uLamps-vec2(uRoom);
+      float circuit=uRoom;
+      if(abs(change.x)+abs(change.y)>.0001){
+        // Small props store these weights on vertices. Flat surfaces sample
+        // the same atlas coordinates as the direct/indirect light map.
+        vec2 weights=lm.x<-.1?vec2(baked.a,props.z):texture(uMask,lm).rg;
+        weights/=max(1.,weights.x+weights.y);
+        circuit=max(0.,circuit+dot(weights,change));
+      }
+      float lamp=data.r*data.r*4.61*circuit*uPower;
       float sky=data.g*data.g*5.18;
       float g=props.x;
       float fr=pow(sat(1.-abs(dot(N,V))),4.);
@@ -148,15 +165,19 @@ export async function materials(keys:string[], lights:Light[]){
           float fall=1./(.38+d2);
           float t=sat(dot(R,L));
           float width=mix(11.,99.,g);
-          vec3 color=q.w<0.?sun*sat(sky*2.):gold*uPower*uRoom*sat(lamp*2.);
+          float sourceStrength=float(i)==uLampA.w?uLamps.x:float(i)==uLampB.w?uLamps.y:uRoom;
+          vec3 color=q.w<0.?sun*sat(sky*2.):gold*uPower*sourceStrength*sat(lamp*2.);
           spec+=color*(pow(t,width)*1.35+pow(t,6.)*.36)*fall*abs(q.w);
         }
       }
       base+=spec*(.15+fr*.45)*g*(.4+paint.r);
        #endif
       base+=fr*g*(.006+.045*uDay+.025*lamp)*ao;
-      float glow=props.y*uEmit*uRoom*uPower;
-      if(props.y>.0)base=albedo*(vec3(1.34,.94,.56)*glow*(.47+.66*abs(dot(N,V)))+radiance*.035);
+      if(props.y>.0){
+        float strength=distance(p,uLampA.xyz)<.36?uLamps.x:distance(p,uLampB.xyz)<.36?uLamps.y:uRoom;
+        float glow=props.y*uEmit*strength*uPower;
+        base=albedo*(vec3(1.34,.94,.56)*glow*(.47+.66*abs(dot(N,V)))+radiance*mix(.55,.035,sat(strength*uPower)));
+      }
       // A new tungsten bulb warms the globe, brass socket, ceiling and rail.
       if(uBulb.w>.0){
         vec3 toLight=uBulb.xyz-p;
@@ -236,6 +257,6 @@ export async function materials(keys:string[], lights:Light[]){
   rooms.set(id,m)
   return m
  }
- return {uniforms,create,rooms,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
+ return {uniforms,create,rooms,switches,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
 }
 

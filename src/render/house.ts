@@ -212,13 +212,22 @@ export class HouseRuntime{
   u.uRainTime.value=this.cfg.motion?t:0
   u.uSignal.value=s.stage==='signal'||(normal(s)&&s.motion.television)?1:0
   for(const [room,m] of this.v.mat.rooms){
-   let value=s.off.includes(room)?.026:1
+   let factor=1
    if(blue&&this.mode!=='talk'){
-    if(room==='hall'||room==='landing')value*=.82
-    if(room==='guest'&&danger)value=.017
-    if(room==='darkroom'&&s.stage==='expose')value*=.67
+    if(room==='hall'||room==='landing')factor=.82
+    if(room==='guest'&&danger)factor=.017
+    if(room==='darkroom'&&s.stage==='expose')factor=.67
    }
-   m.uniforms.uRoom.value=init?value:approach(m.uniforms.uRoom.value,value,19,dt)
+   const level=(key:string,last:number)=>{
+    const target=factor*(s.off.includes(key)?.014:1)
+    if(Math.abs(target-last)>.03)this.animate=.22
+    return init?target:approach(last,target,19,dt)
+   }
+   m.uniforms.uRoom.value=level(room,m.uniforms.uRoom.value)
+   const ids=this.v.mat.switches.get(room)!
+   const lamps=m.uniforms.uLamps.value as T.Vector2
+   lamps.set(ids[0]?level(ids[0],lamps.x):m.uniforms.uRoom.value,
+    ids[1]?level(ids[1],lamps.y):m.uniforms.uRoom.value)
   }
  }
  updateCamera(dt:number,instant=false){
