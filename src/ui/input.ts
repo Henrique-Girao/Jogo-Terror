@@ -14,6 +14,13 @@ export class Controller {
  private pending=false
  touch=matchMedia('(pointer:coarse)').matches
  constructor(private canvas:HTMLCanvasElement,private cfg:Settings,private issue:(action:InputKind)=>void){
+  // A hybrid computer can start with a mouse and switch to touch mid-game.
+  window.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'){
+    this.touch=true
+    if(this.captured){this.expected=false;document.exitPointerLock()}
+   }else if(e.pointerType==='mouse'&&!this.stick&&!this.gesture)this.touch=false
+  },{capture:true})
   document.addEventListener('pointerlockchange',()=>{
    const was=this.expected
    this.expected=this.captured
@@ -38,8 +45,7 @@ export class Controller {
    if(e.button!==0||this.cursorOpen)return
    e.preventDefault()
    this.leftDown=true
-   if(this.captured){this.issue('use');return}
-   if(e.pointerType==='touch')this.touch=true
+   if(this.captured&&e.pointerType!=='touch'){this.issue('use');return}
    const p={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,travel:0}
    canvas.setPointerCapture(e.pointerId)
    if(e.pointerType==='touch'&&e.clientX<innerWidth*.41&&!this.stick)this.stick=p
@@ -56,7 +62,7 @@ export class Controller {
    }
    const s=this.stick
    if(s&&s.id===e.pointerId){
-    const r=Math.min(64,innerHeight*.14)
+    const r=this.radius
     s.dx=e.clientX-s.x;s.dy=e.clientY-s.y
     const mag=Math.max(r,Math.hypot(s.dx,s.dy))
     this.padX=s.dx/mag;this.padY=-s.dy/mag
@@ -76,21 +82,25 @@ export class Controller {
   }
   canvas.addEventListener('pointerup',release)
   canvas.addEventListener('pointercancel',release)
+  canvas.addEventListener('lostpointercapture',release)
   window.addEventListener('keyup',e=>this.keys.delete(e.code))
  }
  private turn(x:number,y:number,finger=false){
-  const speed=(finger?2.14:1)*.0021*(this.cfg.sensitivity/48)**1.14
+  const speed=(finger?2.14:this.precision)*.0021*(this.cfg.sensitivity/48)**1.14
   this.dx-=x*speed;this.dy-=y*speed*(this.cfg.invert?-1:1)
  }
+ private get precision(){return (this.keys.has('AltLeft')||this.keys.has('AltRight'))?.43:1}
  axis(time:number){
   const key=(k:string)=>this.keys.has(k)?1:0
-  const normal=this.keys.has('AltLeft')?.43:1
+  const normal=this.precision
   const a=this.dx+(key('ArrowLeft')-key('ArrowRight'))*time*1.956*normal
   const b=this.dy+(key('ArrowUp')-key('ArrowDown'))*time*1.234*normal
   this.dx=this.dy=0
   return {a,b,x:key('KeyD')-key('KeyA')+this.padX,z:key('KeyW')-key('KeyS')+this.padY,
    quick:!!(key('ShiftLeft')||key('ShiftRight')||Math.hypot(this.padX,this.padY)>.92),low:!!key('KeyC')}
  }
+ get radius(){return Math.min(64,innerHeight*.14)}
+ get joystick(){return this.stick}
  get held(){return this.keys.has('Space')||this.keys.has('KeyE')||this.leftDown}
  get captured(){return document.pointerLockElement===this.canvas}
  capture(){

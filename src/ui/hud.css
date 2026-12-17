@@ -40,3 +40,22 @@
  .caption{right:6em;bottom:4px;max-width:80vw;font-size:.89em}.touch .hud-intro{margin-inline:auto;max-width:77vw}
  .hud-intro:before{inset:-2em -15vw -3em}.keys-touch button{font-size:16px}
 }
+
+/* The movement pad follows the first finger and disappears on release. */
+.joystick{position:absolute;top:0;left:0;aspect-ratio:1;display:grid;place-items:center;border:1px solid #f5e5c06b;outline:1px solid #1a100983;outline-offset:1px;border-radius:50%;background:radial-gradient(circle,#f3d09380 2px,#100b052e 3px,#0a070337 70%);box-shadow:0 0 15px #08030029}
+.joystick i{width:39%;aspect-ratio:1;border-radius:50%;border:1px solid #fbecc7bf;background:#f1d49d38;box-shadow:0 2px 6px #11090457}
+.joystick.quick{border-color:#ffdea3a3}
+.joystick.quick i{background:#f7d08566}
+.use-hint span{white-space:normal;text-align:center;text-wrap:balance}
+@media(max-height:310px){
+ .keys-touch [data-input=pause]{top:6px}
+ .keys-touch [data-input=book]{top:51px}
+ .keys-touch [data-input=flash]{top:96px}
+ #hud .keys-touch [data-input=lens]{top:141px}
+ .keys-touch [data-input=use]{bottom:10px;right:69px}
+}
+@media(max-width:560px){
+ .touch .use-hint{max-width:86vw;padding-inline:1.4em}
+ .touch .hint-goal{max-width:67%}
+ #game:has(.touch) #subtitle{max-width:78vw}
+}

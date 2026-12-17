@@ -2,7 +2,7 @@ import {has,current,chapter,chapterLabels,householdTime,type State} from '../sim
 import {roomNames,type Room} from '../world/plan'
 import type {Settings} from '../simulation/save'
 import {el,icon,moth} from './icon'
-import type {InputKind} from './input'
+import type {Controller,InputKind} from './input'
 
 export class Hud{
  root=el('#hud')
@@ -12,6 +12,8 @@ export class Hud{
  prompt:HTMLElement
  dot:HTMLElement
  guide:HTMLElement
+ private pad:HTMLElement
+ private thumb:HTMLElement
  private goalBox:HTMLElement
  private captionBox:HTMLElement
  private subLine:HTMLElement
@@ -32,6 +34,7 @@ export class Hud{
    <div class="hud-intro" hidden></div><div class="caption" hidden></div>
    <div class="flash-hud" hidden>${icon('light')}</div>
    <div class="keys-touch">
+    <div class="joystick" aria-hidden="true" hidden><i></i></div>
     <button data-input="pause" aria-label="Pausar">${icon('pause')}</button>
     <button data-input="book" aria-label="Caderno">${icon('book')}</button>
     <button data-input="lens" aria-label="Câmera" hidden>${icon('camera')}</button>
@@ -39,6 +42,8 @@ export class Hud{
     <button data-input="use" aria-label="Usar">${icon('eye')}</button>
    </div>`
   this.prompt=el('.use-hint')
+  this.pad=el('.joystick')
+  this.thumb=el('.joystick i')
   this.dot=el('.crosshair')
   this.guide=el('.guide-dot')
   this.goalBox=el('.hint-goal')
@@ -52,14 +57,30 @@ export class Hud{
   })
  }
  setup(s:State,touch:boolean,initial:boolean){
-  this.root.classList.toggle('touch',touch)
   this.introTime=initial?10:0;this.newGame=initial;this.reminder=6.56
   this.lastRoom=this.lastGoal=this.currentLabel=''
-  this.intro.innerHTML=`<div class="place-time">Ashford, Maine <i>·</i> 12 de outubro de 1996</div>
-   <div class="first-keys">${touch?'Deslize à esquerda para andar e à direita para olhar. Toque para interagir.':'<kbd>W A S D</kbd> Andar &nbsp; <kbd>E</kbd> Interagir &nbsp; <kbd>J</kbd> Caderno &nbsp; <kbd>M</kbd> Planta &nbsp; <kbd>Esc</kbd> Pausa'}</div>`
+  this.mode(touch)
   this.updateGoal(s)
   this.text('');this.notify.hidden=true;this.captionTime=this.noticeTime=0
   this.dot.hidden=this.guide.hidden=this.prompt.hidden=true
+ }
+ private mode(touch:boolean){
+  this.root.classList.toggle('touch',touch)
+  this.pad.hidden=true
+  this.intro.innerHTML=`<div class="place-time">Ashford, Maine <i>·</i> 12 de outubro de 1996</div>
+   <div class="first-keys">${touch?'Deslize à esquerda para andar e à direita para olhar. Toque para interagir.':'<kbd>W A S D</kbd> Andar &nbsp; <kbd>E</kbd> Interagir &nbsp; <kbd>J</kbd> Caderno &nbsp; <kbd>M</kbd> Planta &nbsp; <kbd>Esc</kbd> Pausa'}</div>`
+ }
+ controls(input:Controller,moving:boolean){
+  if(input.touch!==this.root.classList.contains('touch'))this.mode(input.touch)
+  if(!input.touch)return
+  const stick=input.joystick
+  this.pad.hidden=!stick||!moving
+  if(!stick||!moving)return
+  const r=input.radius
+  this.pad.style.width=(2*r)+'px'
+  this.pad.style.transform='translate('+(stick.x-r)+'px,'+(stick.y-r)+'px)'
+  this.thumb.style.transform='translate('+(input.padX*r)+'px,'+(-input.padY*r)+'px)'
+  this.pad.classList.toggle('quick',Math.hypot(input.padX,input.padY)>.92)
  }
  reset(){
   this.root.hidden=true;this.notify.hidden=true;this.sub.hidden=true

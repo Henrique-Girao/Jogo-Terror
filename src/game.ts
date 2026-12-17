@@ -194,7 +194,9 @@ export class Game implements Host {
   }
  }
  private handleKey(e:KeyboardEvent){
-  if(e.metaKey||e.ctrlKey||e.altKey&&e.code!=='AltLeft')return
+  const fine=!this.locked&&(e.code==='AltLeft'||e.code==='AltRight'||e.altKey&&e.code.startsWith('Arrow'))
+  if(e.metaKey||e.ctrlKey||e.altKey&&!fine)return
+  if(fine)e.preventDefault()
   if(this.titleHold){
    if(e.code==='Escape'||e.code==='Enter'||e.code==='Space'){
     e.preventDefault()
@@ -303,6 +305,7 @@ export class Game implements Host {
   this.sound.update(s,w.room,dt,danger,w.mode==='talk',panel,t=>this.hud.caption(t))
   const canLook=walking&&!this.busy&&!this.lens.active
   this.hud.frame(panel?0:dt,s,!panel&&w.mode!=='fall',canLook,w.mode!=='free')
+  this.hud.controls(this.input,input)
   this.idle-=dt
   const render=!film&&(!panel||this.scenes.liveView||this.idle<=0&&w.mode==='talk')
   if(render){

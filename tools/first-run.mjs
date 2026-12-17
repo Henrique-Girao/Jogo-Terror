@@ -1,4 +1,5 @@
 import {browser,errors,url} from './browser.mjs'
+import assert from 'node:assert/strict'
 const {p,b,shot}=await browser(1240,720)
 p.on('console',m=>{if(m.type()==='warning')console.log('warning',m.text().slice(0,120))})
 const status=()=>p.evaluate(()=>({size:[document.querySelector('canvas').width,document.querySelector('canvas').height],pose:window.g?.s?.pose,locked:!!document.pointerLockElement,stage:window.g?.s.stage,frames:window.g?.world?.v?.renderer?.info.render.frame,panel:window.g?.ui.top?.name,focus:window.g?.world?.target?.id}))
@@ -15,6 +16,14 @@ try{
  console.log('Hall',await status())
  await p.keyboard.down('w');await p.waitForTimeout(1140);await p.keyboard.up('w')
  console.log('Walked',await status())
+ const before=(await status()).pose
+ await p.keyboard.down('Alt')
+ await p.keyboard.down('ArrowLeft')
+ await p.waitForFunction(start=>window.g.s.pose.yaw>start+.03,before.yaw,{timeout:5000})
+ assert.equal(await p.evaluate(()=>window.g.input.axis(.1).a.toFixed(3)),'0.084')
+ await p.keyboard.up('ArrowLeft')
+ await p.keyboard.up('Alt')
+ assert.equal(p.url(),url)
  await p.keyboard.press('j');await p.waitForSelector('.journal')
  await shot('first-tasks')
  await p.keyboard.press('j')
