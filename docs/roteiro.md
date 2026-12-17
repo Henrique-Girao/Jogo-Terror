@@ -20,6 +20,8 @@ Um homem abandonou um paletó no Blue Heron. O bar fica na outra ponta de Ashfor
 
 ## O que aconteceu
 
+Entre a passagem pelo guarda-roupa e a despedida, a moldura no hall mostra Evan no lugar da velha casa. Se Henry a fotografa, o papel revela a fachada original. Outra pista opcional fica na ficha de Evan. Quem disca 555-0141 ouve a própria metade da conversa das 20h17. Henry pode deixar um aviso ou permanecer em silêncio. A escolha reaparece na entrega das provas.
+
 A fotografia é genuína. O segundo homem à mesa é Henry. Naquela noite ele perdera uma aposta para um desconhecido, Evan Ward. Bêbado, se recusou a pagar. Os dois brigaram. Henry saiu primeiro e esperou Evan no beco. Foi lá que o matou. O rosto volta ao foco somente quando Henry já está caindo.
 
 Os objetos emprestam material à mentira. A etiqueta do paletó é de Henry. O original no forro tem o número 16, o número da casa onde sempre esteve. O endereço 61 foi montado a partir dele. Uma linha da carta de Jo volta na boca do atendente. As três pancadas na fita são as do radiador. Quem conduziu a busca nunca errou de casa.

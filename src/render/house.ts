@@ -4,7 +4,7 @@ import {SoftwareSampling} from './sampling'
 import {softwareDevice} from './quality'
 import {Visitor} from './visitor'
 import {Walk,actual,viewpoint,direction,dist,aim,type Motion} from '../simulation/walk'
-import {chores,has,householdTime,between,normal,until,since,shown,targetId,usable,type State} from '../simulation/progress'
+import {chores,has,householdTime,displacedPortrait,between,normal,until,since,shown,targetId,usable,type State} from '../simulation/progress'
 import type {Settings} from '../simulation/save'
 import type {Soundtrack} from '../simulation/audio'
 import type {Controller} from '../ui/input'
@@ -202,6 +202,8 @@ export class HouseRuntime{
   u.uDarkroom.value=this.red
   u.uFlash.value=this.flash+(danger&&this.mode==='free'?.116:0)
   u.uMist.value=normal(s)?0:blue?.56:.23
+  u.uInFrame.value=this.v.mat.prints[displacedPortrait(s)?'visitor':'family']
+  u.uRainTime.value=this.cfg.motion?t:0
   u.uSignal.value=s.stage==='signal'||(normal(s)&&s.motion.television)?1:0
   for(const [room,m] of this.v.mat.rooms){
    let value=s.off.includes(room)?.026:1

@@ -59,6 +59,14 @@ def audio(key,who,line):
   x=filter(np.tanh(x*2.07),[334,3229],'bandpass')
   x=filter(wobble(x,.45)+.003*np.random.randn(len(x)),3986)
   x=lay(x,x,.12,.092)
+ elif key.startswith('machine'):
+  # Evan's voice matches side B. The mechanical prompt and the caller
+  # come from different generations of the recording.
+  speed={'machine1':1.01,'machine2':.877,'machine3':1.13,'machine4':1.13}[key]
+  x=filter(np.tanh(slow(x,speed)*1.97),[362,3260],'bandpass')
+  x=wobble(x,.65 if key=='machine2' else 1.54)
+  x=lay(x,reverb(x,.44),.24)
+  x+=np.random.randn(len(x))*.004
  elif radio:
   x=filter(np.tanh(slow(x,1.028)*1.91),[168,5520],'bandpass')
   x+=np.random.randn(len(x))*.0018

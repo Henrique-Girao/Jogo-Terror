@@ -25,6 +25,8 @@ export function since(s:State,p:Phase){return phase(s)>=phases.indexOf(p)}
 export function until(s:State,p:Phase){return !since(s,p)}
 export function between(s:State,a:Phase,b:Phase){return since(s,a)&&until(s,b)}
 export const chores=['mail','fridge','pantry','dishes','sash','washed','clockPrint'] as const
+export const canRingEvan=(s:State)=>between(s,'tune','declare')&&s.pages.includes('file')
+export const displacedPortrait=(s:State)=>between(s,'attic','quiet')
 export const normal=(s:State)=>until(s,'ring')||since(s,'quiet')
 export const chapterLabels=['Antes da chuva','Linha cruzada','O avesso da foto','Achados e perdidos','A última mesa','Do outro lado da ponte','Depois da chuva']
 export const chapterStarts:Phase[]=['home','ring','archive','lookup','attic','files','quiet']
@@ -81,6 +83,7 @@ export function checklist(s:State):Task[]{
  if(s.stage==='supplies')return [
   task('bulb','pantry','Pegar a lâmpada reserva','A última caixa está na despensa da cozinha.','Olhe na prateleira acima da farinha.',has(s,'bulb')),
   task('steps','shop','Buscar a escadinha','Guardo a escadinha de madeira na oficina, no porão.','Desça pela escada que começa nos fundos do hall. Vire à esquerda ao chegar ao porão. A escadinha está junto à estante.',has(s,'steps'))]
+ if(canRingEvan(s))return [current(s),task('phone','hall','Ligar para Evan (opcional)','O telefone dele está na ficha. Talvez ainda dê tempo de avisar.','Use o telefone no aparador do hall. Na ficha de Evan Ward consta o número 555-0141.',has(s,'dialed'))]
  return [current(s)]
 }
 export function current(s:State):Task {
@@ -102,7 +105,7 @@ export function current(s:State):Task {
  case 'desk':return (s.motion.deskDrawer??0)>.5?task('negative','study','Retirar o negativo','A lata de filme está na gaveta aberta.','Olhe para dentro da gaveta, de pé junto à cadeira.'):task('deskDrawer','study','Abrir a gaveta da escrivaninha','Os negativos avulsos ficam na mesa grande do escritório.','O escritório fica ao lado da entrada, à direita de quem entra na casa. Vá até o lado da cadeira e mire nos puxadores da gaveta comprida.')
  case 'expose':return task('develop','darkroom','Revelar o quadro inteiro','Quem fez essa cópia cortou as bordas. Preciso ver o lugar onde ele estava.','O laboratório fica atrás da porta nos fundos do porão, do mesmo lado da lavanderia. A ficha na mesa indica 8 segundos. Banhos I, II e III, nessa ordem.')
  case 'lookup':return task('directory','study','Procurar o bar na lista telefônica','O letreiro aparece à esquerda da ampliação. Há uma lista em cima da mesa do escritório.','O letreiro diz Blue Heron. Abra a lista em cima da escrivaninha e selecione o estabelecimento na página de bares.')
- case 'callBar':return task('phone','hall','Ligar para o bar','Anotei o número na página da lista. Pode ser que alguém reconheça a descrição.','Disque 555-0138 no telefone do hall e tire o fone do gancho.')
+ case 'callBar':return task('phone','hall','Ligar para o bar','Anotei o número na página da lista. Pode ser que alguém reconheça a descrição.','Use o telefone do hall. Disque 555-0138 e confirme a ligação.')
  case 'coat':return task('wardrobe','guest','Procurar o paletó','Um embrulho para um hóspede. Só há um quarto onde eu guardaria isso.','No quarto de hóspedes, abra as portas do guarda-roupa e examine a etiqueta no paletó marrom.')
  case 'danger':return task('hide','guest','Entrar no guarda-roupa','Há passos na escada. Preciso ficar fora de vista.','Aproxime-se do guarda-roupa aberto. Quando os passos pararem, mantenha o fôlego preso até que se afastem.')
  case 'attic':return (s.motion.lidTrunk??0)>.5?task('tape','attic','Recolher a fita','Tem uma fita no fundo do baú.','Examine a fita de etiqueta clara dentro do baú aberto.'):task('trunk','attic','Investigar o baú do sótão','O desenho no canhoto é igual ao fecho do baú de couro.','Suba a escada estreita no andar de cima. O baú fica sob a janela do lado da rua. Consulte as cores das bolas na folha sobre a mesa, do lado oposto.')

@@ -277,6 +277,10 @@ export class Scenes {
   if(guestReady(s)&&dist(arrival,at)<1.74){
    void g.run(actions(s,'visitor'));return
   }
+  if(s.stage==='home'&&!has(s,'mail')&&s.elapsed>10&&w.room==='hall'&&!s.seen.includes('doormat')){
+   s.seen.push('doormat')
+   g.hud.note('As cartas caíram no capacho, junto à porta da frente.',5)
+  }
   if(normal(s))return
   if(this.fadeLight>0){
    this.fadeLight-=dt

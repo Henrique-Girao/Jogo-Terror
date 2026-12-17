@@ -1,4 +1,4 @@
-import {has,mark,addPage,since,until,between,go,reconcile, type Phase,type State} from './progress'
+import {has,mark,addPage,canRingEvan,displacedPortrait,since,until,between,go,reconcile, type Phase,type State} from './progress'
 import type {Focus} from '../world/plan'
 import type {Voice} from './voices'
 export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'mist'|'screen'|'power'|'files'|'lab'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
@@ -61,9 +61,17 @@ const second:Script=[
  select('A fita',option('Eu só ouvi agora.',talk('knock4'),say('Uma vez. Tinha alguém lá com o meu nome.')),option('A fita nem é minha.',talk('knock5'),say('Isso não prova nada.'))),
  talk('knock3'),scene('depart'),fx('tick'),next('files'),say('Evan, com W. Se ele era cliente, está no fichário do escritório.')
 ]
-const last:Script=[
+const answeringMachine:Script=[
+ puzzle('phone'),move({receiver:1}),fx('answer'),wait(.32),talk('machine1'),fx('beep'),wait(.29),
+ select('Depois do sinal',option('Evan, tem alguém à sua procura.',say('Meu nome é Henry. Tem um homem aqui em casa que…'),done('warned')),option('Escutar em silêncio.',wait(1.09))),
+ fx('click'),talk('machine2'),fx('beep'),wait(.38),talk('machine3'),wait(1.71),fx('breathe'),wait(.71),talk('machine4'),
+ fx('busy'),wait(.77),move({receiver:0}),fx('hang'),say('Essa é a minha voz. Foi o que eu disse quando o telefone tocou.'),
+ page('returnCall'),done('dialed'),say('A chuva deve ter cruzado as linhas.')
+]
+const last=(s:State):Script=>[
  scene('visitor3'),wait(.85),talk('address1'),
  select('Entregar as provas',option('Evan Ward. O homem do retrato.',say('A lavanderia trouxe o casaco dele pra cá. Tenho o canhoto e a ficha da loja.')),option('O casaco foi entregue aqui por engano.',say('Olhe as iniciais no canhoto. E. W. Evan Ward, o homem da foto.'))),
+ ...(has(s,'warned')?[say('Eu também liguei pra ele. Deixei um aviso.')]:[]),
  talk('address2'),say('Laurel Lane, número sessenta e um. A minha é a dezesseis. Inverteram os algarismos.'),
  talk('address3'),say('Tenho. Pode ir.'),wait(.84),talk('final'),wait(.57),scene('depart'),scene('bright'),next('quiet'),fx('quiet'),wait(1.216),say('Ele foi embora.'),wait(.873),fx('dryer'),say('A roupa. Tinha até esquecido.')
 ]
@@ -129,9 +137,11 @@ export function actions(s:State,id:string):Script {
  case 'phone':
   if(k==='ring')return [move({receiver:1}),fx('answer'),say('Alô?'),wait(1.71),fx('breathe'),wait(.71),say('Jo? Tá me ouvindo?'),fx('busy'),wait(.931),move({receiver:0}),fx('hang'),next('stopped'),say('Deve ser a chuva na linha.'),wait(.43),say('Que silêncio. O relógio parou.')]
   if(k==='callBar')return [puzzle('phone'),move({receiver:1}),fx('answer'),wait(.424),talk('bar1'),say('Estou procurando um homem de bigode. Camisa xadrez, jaqueta jeans.'),talk('bar2'),talk('bar3'),say('Pro dezesseis? Esta é a minha casa.'),talk('bar4'),fx('busy'),move({receiver:0}),page('call'),next('coat')]
+  if(canRingEvan(s))return has(s,'dialed')?[page('returnCall')]:answeringMachine
+  if(since(s,'quiet'))return [fx('answer'),move({receiver:1}),wait(.53),say('A linha voltou. Ligo pra Jo de manhã.'),move({receiver:0}),fx('hang')]
   if(k==='home')return [fx('answer'),move({receiver:1}),wait(.725),say('A Jo está no trabalho. Ligo mais tarde.'),move({receiver:0}),fx('hang')]
   if(k==='encounter'||k==='declare')return actions(s,'visitor')
-  return [fx('busy'),say(since(s,'quiet')?'A linha voltou. Ligo pra Jo de manhã.':'Só sinal de ocupado.')]
+  return [fx('busy'),say('Só sinal de ocupado.')]
  case 'oldCamera':return [fx('rustle'),done('camera'),page('camera'),say('Meu pai fotografava todo mundo que passava pela loja. Às vezes nem tirava a tampa da lente.')]
  case 'keepsake':
   return has(s,'clockPrint')?[]:[done('clockPrint'),say('O mostrador ficou bom. Vou separar a foto pra Jo.')]
@@ -147,7 +157,7 @@ export function actions(s:State,id:string):Script {
  case 'breaker':
   if(k==='blackout')return [puzzle('power'),next('encounter'),fx('switch'),wait(.61),talk('empty'),say('Veio de cima. Perto do telefone.')]
   return [say('Os dois circuitos estão funcionando.')]
- case 'visitor':return k==='encounter'?first:k==='declare'?last:k==='knock'?second:[]
+ case 'visitor':return k==='encounter'?first:k==='declare'?last(s):k==='knock'?second:[]
  case 'album':
   if(k==='archive')return [puzzle('files'),page('book'),next('desk'),say('A gaveta de avulsos. Fica na minha escrivaninha.')]
   return s.pages.includes('book')?[page('book')]:[page('jo'),say('A Jo organizou as fotos por serviço. Cada ano tem o seu caderno.')]
@@ -207,6 +217,7 @@ export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:str
  }
  if(id==='oldCamera')return 'Pegar câmera instantânea'
  if(id==='clock'&&s.stage==='home'&&has(s,'camera')&&!has(s,'clockPrint'))return 'Enquadrar o relógio'
+ if(id==='phone'&&canRingEvan(s))return has(s,'dialed')?'Rever a ligação':'Ligar para Evan Ward'
  if(id==='phone'&&s.stage==='callBar')return 'Discar o número do bar'
  if(id==='washer'&&s.stage==='quiet')return 'Retirar a roupa'
  if(id==='meal'&&s.stage==='prepare')return 'Organizar provas'
@@ -222,6 +233,10 @@ export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:str
  return labels[id]??'Examinar'
 }
 export function act(s:State,f:Pick<Focus,'text'|'hint'|'kind'|'id'|'room'>):Script{
+ if(f.id==='family'&&displacedPortrait(s)){
+  if(s.pages.includes('frame'))return [page('frame')]
+  return [fx('tick'),say('Onde foi parar a foto da casa?'),page('frame'),say('A fita que o pai colou atrás da moldura continua inteira.')]
+ }
  if(f.kind==='look')return [say(f.hint??'')]
  if(f.kind==='switch'){
   if(s.stage==='blackout')return [fx('switch'),say('Sem energia.')]

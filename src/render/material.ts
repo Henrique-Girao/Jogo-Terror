@@ -39,7 +39,8 @@ export async function materials(keys:string[], lights:Light[]){
   uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
   uFlash:{value:0},uFlashDir:{value:new T.Vector3(0,0,-1)},uAim:{value:0},uSignal:{value:0},uMist:{value:0},
   uRes:{value:new T.Vector2()},uMapYard:{value:keys.indexOf('yard')},uScreen:{value:keys.indexOf('screen')},
-  uMirror:{value:keys.indexOf('mirror')},uDarkroom:{value:0}
+  uMirror:{value:keys.indexOf('mirror')},uDarkroom:{value:0},
+  uInFrame:{value:keys.indexOf('p6')},uRainTime:{value:0}
  }
  const rooms=new Map<string,T.ShaderMaterial>()
  function create(room:Room, bulb?:string) {
@@ -53,9 +54,10 @@ export async function materials(keys:string[], lights:Light[]){
   const m=new T.ShaderMaterial({
    glslVersion:T.GLSL3,
    side:T.FrontSide,
-   defines:softwareDevice()?{MOBILE_LITE:1}:{},
+   defines:{...(softwareDevice()?{MOBILE_LITE:1}:{}),...(room==='hall'?{HOUSE_PORTRAIT:keys.indexOf('p6')}:{})},
    uniforms:{...uniforms,uReflection:{value:reflected.get(room)??street},uRoom:{value:1},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
    vertexShader:`
+    uniform float uInFrame;
     in vec2 uv1;
     in vec4 _tint;
     in vec4 _bake;
@@ -75,6 +77,10 @@ export async function materials(keys:string[], lights:Light[]){
       lm=uv1;
       vec4 world=modelMatrix*vec4(position,1.);
       p=world.xyz;
+      #ifdef HOUSE_PORTRAIT
+      // The frame over the telephone and its twin on the stairs share a print.
+      if(_tint.a==float(HOUSE_PORTRAIT)&&p.x<0.)pigment.a=uInFrame;
+      #endif
       n=mat3(modelMatrix)*normal;
       gl_Position=projectionMatrix*viewMatrix*world;
     }
@@ -90,7 +96,7 @@ export async function materials(keys:string[], lights:Light[]){
     in vec3 n;
     uniform sampler2DArray uMap;
     uniform sampler2D uLight,uWorld,uReflection;
-    uniform float uTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
+    uniform float uTime,uRainTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
     uniform vec4 uSources[6];
     uniform vec3 uFlashDir;
     uniform vec2 uRes;
@@ -120,7 +126,7 @@ export async function materials(keys:string[], lights:Light[]){
       float lamp=data.r*data.r*4.61*uRoom*uPower;
       float sky=data.g*data.g*5.18;
       float g=props.x;
-      float fr=pow(1.-abs(dot(N,V)),4.);
+      float fr=pow(sat(1.-abs(dot(N,V))),4.);
       vec3 sun=mix(vec3(.042,.09,.165),vec3(1.1,1.,.87),uDay);
       vec3 gold=mix(vec3(1.16,.784,.487),vec3(.23,.59,.64),uBlue);
       gold=mix(gold,vec3(1.65,.033,.016),uRed*uDarkroom);
@@ -155,7 +161,24 @@ export async function materials(keys:string[], lights:Light[]){
         vec2 coord=vec2(.5+N.z*.106+N.x*.155+(p.x*N.z-p.z*N.x)*.018-ray.x*.181,
                         .47-p.y*.021+ray.y*.44);
         vec3 outview=texture(uWorld,clamp(coord,.002,.998)).rgb;
-        float streak=hash(vec2(floor(tc.x*180.),floor(tc.y*80.+uTime*5.)));
+        float streak=hash(floor(tc*vec2(431.,311.)));
+        if(uMist>.01){
+          // Droplets cling to the pane. The street moves behind them with parallax.
+          vec2 pane=vec2(p.x*N.z-p.z*N.x,p.y);
+          vec2 cell=pane*vec2(52.,19.);
+          float seed=hash(vec2(floor(cell.x),17.));
+          cell.y+=uRainTime*(.14+seed*1.4)+seed*61.;
+          vec2 id=floor(cell);
+          float chance=hash(id);
+          vec2 delta=fract(cell)-vec2(.25+.5*hash(id+80.),.27);
+          delta.x+=.067*sin(p.y*71.+seed*5.);
+          float bead=1.-smoothstep(.035,.202,length(delta*vec2(1.,2.1)));
+          float line=(1.-smoothstep(.008,.077,abs(delta.x)))*smoothstep(-.02,.14,delta.y)*(1.-smoothstep(.16,.65,delta.y));
+          float depth=1.-smoothstep(2.3,5.8,d);
+          float rain=(.31*bead+.126*line)*step(.49,chance)*depth;
+          streak+=rain*(16.+22.*uStorm);
+          outview*=1.-.78*rain;
+        }
         vec3 glaze=vec3(.011,.02,.025)*(1.+uDay)+fr*.05;
         base=outview*outview*mix(vec3(.055,.087,.15),vec3(2.1,1.87,1.58),uDay)+glaze+streak*.006;
         base+=uStorm*vec3(.54,.69,.83);
@@ -197,6 +220,6 @@ export async function materials(keys:string[], lights:Light[]){
   rooms.set(id,m)
   return m
  }
- return {uniforms,create,rooms}
+ return {uniforms,create,rooms,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
 }
 

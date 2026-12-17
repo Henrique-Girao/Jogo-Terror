@@ -1,6 +1,7 @@
 import {asset,getImage} from '../assets'
 import {btn,numKeys} from './panel'
 import {screws,dial,range,action,repeat,clamp,type PuzzleFn} from './device'
+import {canRingEvan} from '../simulation/progress'
 import {type Voice} from '../simulation/voices'
 import {icon} from './icon'
 
@@ -97,8 +98,11 @@ export const power:PuzzleFn=d=>{
 
 
 export const phone:PuzzleFn=d=>{
- d.setup('O telefone','Disque o número e tire o fone do gancho.','O Blue Heron atende no 555-0138. Use a tecla de asterisco para corrigir.','pub')
- let n=''
+ const evan=canRingEvan(d.game.s)
+ const number=evan?'5550141':'5550138'
+ d.setup('O telefone',evan?'Disque o número de Evan Ward.':'Disque o número do Blue Heron.',
+   (evan?'Evan Ward • 555-0141.':'Blue Heron • 555-0138.')+' Use o asterisco para corrigir.',evan?'file':'pub')
+ let n='',lifted=false
  const keys='123456789*0#'
  const letters=['','ABC','DEF','GHI','JKL','MNO','PRS','TUV','WXY','Apagar','OPER','Limpar']
  d.draw(`<div class="phone">
@@ -109,22 +113,29 @@ export const phone:PuzzleFn=d=>{
     ${action('pick','Tirar do gancho')}
    </div>
    <i class="coiled"></i></div>`)
+ function lift(){
+  lifted=true
+  d.find('.phone').classList.add('lift')
+  d.find('[data-do="pick"]').textContent='Ligar'
+  d.fx('answer')
+ }
  function display(){
   const a=n.padEnd(7,'_')
   d.find('output').textContent=a.slice(0,3).split('').join(' ')+' – '+a.slice(3).split('').join(' ')
  }
  d.press=id=>{
   if(id==='pick'){
+   if(!lifted){lift();return}
    if(n.length<7){d.error('São sete algarismos.');return}
-   if(n!=='5550138'){
+   if(n!==number){
     d.fx('busy')
-    d.notice(n==='5550170'?'“Beacon Club. Hoje só até as nove.”':n==='5550156'?'“Brass Rail. Para reservas, ligue amanhã.”':n==='5550119'?'“Gull & Anchor. Alô? Alô?”':'Ninguém atende. Melhor conferir na lista.',true)
+    d.notice(n==='5550170'?'“Beacon Club. Hoje só até as nove.”':n==='5550156'?'“Brass Rail. Para reservas, ligue amanhã.”':n==='5550119'?'“Gull & Anchor. Alô? Alô?”':evan?(n==='5550138'?'O telefone do bar está ocupado.':'Ninguém atende. Melhor conferir na ficha.'):'Ninguém atende. Melhor conferir na lista.',true)
     n='';display();return
    }
-   d.find('.phone').classList.add('lift')
    d.fx('dial');d.done(.98,'Chamando…')
    return
   }
+  if(!lifted)lift()
   const k=id.slice(4)
   if(k==='*')n=n.slice(0,-1)
   else if(k==='#')n=''

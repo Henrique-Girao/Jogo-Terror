@@ -142,3 +142,35 @@ test('Avançar uma fala não pula a cena e sair interrompe as transições pende
  time.cancel()
  assert.equal(await interrupted,false)
 })
+test('O telefonema é opcional, tem dois caminhos e deixa de estar disponível na volta da visita',()=>{
+ for(const option of [0,1]){
+  const s=fresh()
+  const frame=house.focus.find(f=>f.id==='family')!
+  const regular=act(s,frame)
+  assert.ok(!regular.some(q=>q.kind==='page'))
+  go(s,'files')
+  complete(s,act(s,frame))
+  assert.ok(s.pages.includes('frame'))
+  complete(s,actions(s,'index'))
+  assert.equal(checklist(s)[1]?.id,'phone')
+  const seq=complete(s,actions(s,'phone'),option)
+  assert.equal(s.stage,'tune')
+  assert.equal(current(s).id,'radio')
+  assert.equal(s.motion.receiver,0)
+  assert.deepEqual(seq.flatMap(q=>q.kind==='line'&&q.voice?[q.voice]:[]),['machine1','machine2','machine3','machine4'])
+  assert.equal(has(s,'warned'),option===0)
+  assert.ok(s.pages.includes('returnCall')&&checklist(s)[1].done)
+  assert.ok(!actions(s,'phone').some(q=>q.kind==='puzzle'))
+  go(s,'declare')
+  const lines=complete(s,actions(s,'visitor'),option)
+  assert.equal(lines.some(q=>q.kind==='line'&&q.text?.includes('aviso')),option===0)
+  assert.deepEqual(act(s,frame),regular)
+  assert.ok(!actions(s,'phone').some(q=>q.kind==='puzzle'||q.kind==='line'&&q.voice))
+ }
+})
+test('As falas do roteiro têm som local e legenda em português',()=>{
+ for(const [key,[source,line]] of Object.entries(voices)){
+  assert.ok(source&&line)
+  assert.ok(existsSync('public/sound/'+key+'.mp3'),key)
+ }
+})

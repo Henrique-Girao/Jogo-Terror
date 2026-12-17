@@ -89,6 +89,10 @@ export class InstantCamera {
   const pixels=new Uint8Array(target.width*target.height*4)
   const visitor=w.visitor.root
   const wasThere=visitor.visible
+  const frameLayer=v.mat.uniforms.uInFrame
+  const layer=frameLayer.value
+  const family=w.v.house.focus.find(f=>f.id==='family')!
+  const restored=layer===v.mat.prints.visitor&&w.room==='hall'&&this.fits(family.at,.79,3.17)
   let empty=false
   if(wasThere){
    const p=visitor.position
@@ -96,12 +100,14 @@ export class InstantCamera {
    visitor.visible=false
   }
   try{
+   frameLayer.value=v.mat.prints.family
    c.setViewOffset(innerWidth,innerHeight,x,y,width,height)
    res.set(target.width,target.height)
    r.setRenderTarget(target)
    v.draw(w.time)
    r.readRenderTargetPixels(target,0,0,target.width,target.height,pixels)
   }finally{
+   frameLayer.value=layer
    visitor.visible=wasThere
    c.clearViewOffset()
    r.setRenderTarget(saved)
@@ -116,7 +122,7 @@ export class InstantCamera {
    frame.data.set(pixels.subarray(k*line,(k+1)*line),(out.height-1-k)*line)
   }
   ctx.putImageData(frame,0,0)
-  return {image:out.toDataURL('image/jpeg',.851),empty}
+  return {image:out.toDataURL('image/jpeg',.851),empty,restored}
  }
  async shoot():Promise<boolean>{
   const g=this.g,s=g.s
@@ -125,7 +131,7 @@ export class InstantCamera {
    this.close();g.hud.note('A última foto é para Jo. Aponte para o relógio do hall.',4.2,true)
    return false
   }
-  const {image,empty}=this.expose()
+  const {image,empty,restored}=this.expose()
   this.close()
   g.fx('snap')
   const shot:Snapshot={image,room:g.world.room,stamp:householdTime(s).label,tag:clock?'clock':empty?'empty':'room'}
@@ -138,6 +144,7 @@ export class InstantCamera {
    return true
   }
   if(empty)await g.say('Ele estava bem na minha frente.')
+  else if(restored)await g.say('Na cópia saiu a casa. E o carvalho inteiro.')
   else if(!has(s,'clockPrint')&&g.world.room==='hall')await g.say('Preciso enquadrar o mostrador para a Jo.')
   return false
  }
