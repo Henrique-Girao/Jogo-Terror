@@ -33,6 +33,8 @@ export class HouseRuntime{
  height=1.609
  headBob=0
  lamp=0
+ climbing=false
+ socket=0
  storm=0
  dark=0
  blue=0
@@ -66,6 +68,8 @@ export class HouseRuntime{
  async load(){
   await Promise.all([this.v.load(),this.visitor.load()])
   this.v.house.focus.push(talkingPoint)
+  const lamp=this.v.house.focus.find(f=>f.id==='highLamp')!.at
+  this.v.mat.uniforms.uBulb.value.set(lamp[0],lamp[1]-.044,lamp[2],0)
   this.walk=new Walk(this.v.house)
   this.resize()
  }
@@ -90,7 +94,8 @@ export class HouseRuntime{
  }
  reset(s:State){
   this.state=s;this.moving={};this.mode='free';this.actor=undefined;this.camera=undefined;this.visitor.hide()
-  this.lamp=this.dark=this.blue=this.red=this.shake=this.storm=this.edge=0
+  this.climbing=false
+  this.socket=this.lamp=this.dark=this.blue=this.red=this.shake=this.storm=this.edge=0
   this.sampler?.reset()
   this.time=s.elapsed
   this.target=undefined
@@ -176,7 +181,7 @@ export class HouseRuntime{
     continue
    }
    const show=def.type==='show'
-   const goal=show?Number(id==='fire'?this.lamp>.2:shown(s,id)):id.startsWith('sw')?Number(s.off.includes(def.room)):s.motion[id]||0
+   const goal=show?Number(id==='fire'?this.lamp>.2:id==='placedStool'?this.climbing:shown(s,id)):id.startsWith('sw')?Number(s.off.includes(def.room)):s.motion[id]||0
    let t=this.moving[id]??0
    if(t===goal&&!init&&this.moving[id]!==undefined)continue
    const max=dt*(def.type==='slide'?2.82:def.type==='hinge'?2.07:3.1)
@@ -194,6 +199,7 @@ export class HouseRuntime{
   this.waking=init?daylight:approach(this.waking,daylight,1.45,dt)
   this.energy=init?power:approach(this.energy,power,out?16:2.3,dt)
   this.flash=approach(this.flash,s.flash&&this.mode==='free'?1:0,17,dt)
+  u.uBulb.value.w=this.socket
   u.uDay.value=this.waking
   u.uStorm.value=this.storm*(this.cfg.safe?.32:1)
   u.uPower.value=this.energy*(1-this.dark)*(this.shake&&this.cfg.safe?.93:1)

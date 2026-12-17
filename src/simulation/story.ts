@@ -118,7 +118,7 @@ export function actions(s:State,id:string):Script {
   }
   return [say(s.pages.includes('mist')?'O vidro está limpo.':'Esqueci de fazer a barba. Deixo pra amanhã.')]
  case 'highLamp':
-  if(k==='height')return [scene('bulb'),fx('stool'),puzzle('bulb'),next('fall'),scene('fall'),next('end'),scene('finish')]
+  if(k==='height')return [scene('bulb'),puzzle('bulb'),next('fall'),scene('fall'),next('end'),scene('finish')]
   return [done('defer'),say('A lâmpada de cima queimou de novo. Depois eu busco a escadinha.')]
  case 'bulb':
  case 'steps':

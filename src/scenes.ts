@@ -37,7 +37,7 @@ export class Scenes {
   if(this.s.stage==='danger')this.armDanger()
  }
  cancel(name:Puzzle){
-  if(name==='bulb'){this.w.mode='free';this.w.camera=undefined}
+  if(name==='bulb'){this.w.mode='free';this.w.camera=undefined;this.w.climbing=false}
  }
  private async blink(change:()=>void,speed=.44){
   const g=this.g
@@ -76,21 +76,44 @@ export class Scenes {
     g.sound.emit('floor',.63,[3.4,3.6,4.9]);g.hud.caption('Passos em direção ao quarto')
     return true
    case 'hide':return this.hide()
-   case 'bulb':{
-    w.mode='fade'
-    const lamp:Vec=[1.313,5.421,.716]
-    const eye=w.eye,end:Vec=[1.292,5.032,-.094]
-    return g.wait(1.27,v=>{
-     const p=mix(eye,end,ease(v))
-     w.camera={eye:p,...aim(p,lamp),fov:62-v*11}
-    })
-   }
+   case 'bulb':return this.climb()
    case 'fall':return fall(g)
    case 'finish':g.finish();return true
    default:return true
   }
  }
  credits(){ending(this.g)}
+ private async climb(){
+  const g=this.g,w=this.w
+  w.mode='fade'
+  const lamp=g.house.focus.find(f=>f.id==='highLamp')!.at
+  const feet:Vec=[1.30,4.709,-2.554]
+  const reach:Vec=[1.288,5.181,-.866]
+  const facing=aim(reach,[lamp[0],lamp[1]-.044,lamp[2]])
+  // Start looking down at the same folding steps that Henry carried up.
+  // Both views point south, on the same side of the yaw discontinuity.
+  const low=aim(feet,[1.322,3.74,-1.463])
+  if(!await this.blink(()=>{
+   w.climbing=true
+   w.camera=g.cfg.motion?{eye:feet,...low,fov:64}:{eye:reach,...facing,fov:58}
+   g.fx('stool')
+  },.29))return false
+  if(!await g.wait(.57))return false
+  let footfall=0
+  return g.wait(g.cfg.motion?2.32:1.02,v=>{
+   if(v>.25+footfall*.34&&footfall<2){
+    g.sound.emit(footfall++?'wood2':'wood1',.41,undefined,.86)
+   }
+   if(!g.cfg.motion)return
+   const t=ease(v)
+   const p=mix(feet,reach,t)
+   const weight=ease(clamp((v-.13)/.32,0,1))+ease(clamp((v-.51)/.32,0,1))
+   p[1]=feet[1]+.5*(reach[1]-feet[1])*weight
+   const turn=ease(clamp((v-.17)/.83,0,1))
+   w.camera={eye:p,pitch:lerp(low.pitch,facing.pitch,turn),yaw:lerp(low.yaw,facing.yaw,t),
+    roll:.019*Math.sin(weight*Math.PI),fov:64-8*t}
+  })
+ }
  private async encounter(id:Scene){
   const g=this.g,w=this.w
   this.clearEvents()

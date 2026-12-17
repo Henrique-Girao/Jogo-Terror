@@ -4,6 +4,7 @@ import {room,hallStyle,common,kitchen,basement,upstairs,bathStyle,win,door,passa
 import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,leg,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
 import {cushion,recorder} from './living'
 import {washstand,toilet,camera} from './east'
+import {stool} from './basement'
 function wardrobe(x:number,z:number,yaw:number,id:string,coat=false){
  group(x,0,z,yaw,()=>{
   solid(0,1.126,0,1.771,2.231,.694)
@@ -267,7 +268,9 @@ function landing(){
  })
  fixture(.013,-3.41,.275,2.841)
  fixture(-.004,4.973,.243,1.481)
- fixture(1.313,.716,.571,0,2.94,'bare','highLamp')
+ // At the top of the flight the chair is just within reach of the fitting.
+ fixture(1.313,-.275,.571,0,2.94,'bare','highLamp')
+ variant('placedStool',()=>group(1.322,0,-1.463,PI,stool))
  wallSwitch(-2.2,-3.594,Q,'swLanding')
  carpet(0,1.334,.828,5.288,'#bbad99',0,2)
  carpet(-.058,-4.101,2.216,2.842)

@@ -45,8 +45,10 @@ export async function fall(g:Game){
  const motion=g.cfg.motion?1:.22
  w.mode='fall'
  g.hud.text('')
- g.fx('tick')
- if(!await g.wait(.82))return false
+ g.fx('switch')
+ if(!await g.wait(g.cfg.safe?.44:.21,v=>w.socket=v*(2-v)))return false
+ w.socket=1
+ if(!await g.wait(.91))return false
  g.fx('creak')
  if(!await g.wait(.65,(v,t)=>{
   const a=v*v
@@ -55,7 +57,9 @@ export async function fall(g:Game){
  g.sound.emit('stool',.48,undefined,.73)
  if(!await g.wait(1.67,v=>{
   const a=v*(2-v)
-  w.camera={eye:[1.245-.059*v,4.78-.51*a,.086+.71*a],pitch:.67-1.35*a,yaw:cam.yaw+.18+.3*a,roll:-(.31+.79*a)*motion,fov:66+10*v}
+  const [x,y,z]=cam.eye
+  const eye:Vec=[x-.047+(1.233-x)*v,y-.26+(4.53-y)*a,z+.18+(.616-z)*a]
+  w.camera={eye,pitch:(cam.pitch+.24)*(1-a)-.68*a,yaw:cam.yaw+.18+.3*a,roll:-(.31+.79*a)*motion,fov:66+10*v}
   g.hud.shade(Math.max(0,v*2-1),v*.62)
  }))return false
  await load

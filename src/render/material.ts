@@ -36,6 +36,7 @@ export async function materials(keys:string[], lights:Light[]){
  lightmap.minFilter=T.LinearFilter;lightmap.generateMipmaps=false
  const uniforms={
   uMap:{value:albedo},uLight:{value:lightmap},uWorld:{value:street},
+  uBulb:{value:new T.Vector4(0,0,0,0)},
   uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
   uFlash:{value:0},uFlashDir:{value:new T.Vector3(0,0,-1)},uAim:{value:0},uSignal:{value:0},uMist:{value:0},
   uRes:{value:new T.Vector2()},uMapYard:{value:keys.indexOf('yard')},uScreen:{value:keys.indexOf('screen')},
@@ -97,7 +98,7 @@ export async function materials(keys:string[], lights:Light[]){
     uniform sampler2DArray uMap;
     uniform sampler2D uLight,uWorld,uReflection;
     uniform float uTime,uRainTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
-    uniform vec4 uSources[6];
+    uniform vec4 uSources[6],uBulb;
     uniform vec3 uFlashDir;
     uniform vec2 uRes;
     uniform int uMapYard,uScreen,uMirror;
@@ -156,6 +157,21 @@ export async function materials(keys:string[], lights:Light[]){
       base+=fr*g*(.006+.045*uDay+.025*lamp)*ao;
       float glow=props.y*uEmit*uRoom*uPower;
       if(props.y>.0)base=albedo*(vec3(1.34,.94,.56)*glow*(.47+.66*abs(dot(N,V)))+radiance*.035);
+      // A new tungsten bulb warms the globe, brass socket, ceiling and rail.
+      if(uBulb.w>.0){
+        vec3 toLight=uBulb.xyz-p;
+        float dist2=dot(toLight,toLight);
+        float reach=1.-smoothstep(2.3,8.4,dist2);
+        float fall=reach*(.19+.81*sat(dot(N,toLight)*inversesqrt(.003+dist2)))/(.19+dist2);
+        vec3 warm=vec3(1.,.697,.389)*uBulb.w;
+        base+=albedo*warm*fall*(.23+.52*ao);
+        if(dist2<.012&&props.y>.0)base+=warm*(2.6+1.2*abs(dot(N,V)));
+        // A little forward scatter around the lit filament, occluded by foreground geometry.
+        vec3 L=uBulb.xyz-cameraPosition;
+        float along=-dot(L,V);
+        vec3 near=L+V*along;
+        base+=warm*.062*exp(-32.*dot(near,near))*step(.0,along)*step(along,d+.11);
+      }
       if(layer==uMapYard){
         vec2 ray=vec2(dot(V,vec3(N.z,0.,-N.x)),V.y);
         vec2 coord=vec2(.5+N.z*.106+N.x*.155+(p.x*N.z-p.z*N.x)*.018-ray.x*.181,
