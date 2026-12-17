@@ -114,3 +114,11 @@ kbd{font:500 .85em var(--sans);line-height:1.4;min-width:1.65em;display:inline-b
 .notices{margin:1.25em auto .3em;color:var(--gold);font:500 17px/1.35 var(--sans)}
 .notices summary{cursor:pointer}
 .notices pre{padding:1em 0;white-space:pre-wrap;text-align:left;overflow-wrap:anywhere;color:var(--dim);font:400 15px/1.4 var(--sans)}
+.copy-summary{border-block:1px solid var(--rule);padding:1.1em 0;margin:1.65em 0 .9em}
+.copy-summary h3{margin-top:0}.copy-summary small{color:var(--dim);font:400 16px var(--sans)}
+.transfer .smallprint{max-width:22em;margin-inline:auto;text-wrap:balance}
+.transfer-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.7em 2em;margin:2em 0 .6em}
+.transfer-actions button{font:500 clamp(18px,1.6vw,22px) var(--sans);display:flex;align-items:center;gap:.45em;border-bottom:1px solid var(--rule);padding:.3em .12em}
+.transfer-actions button:hover{color:var(--gold);border-color:var(--gold)}
+.transfer-actions button svg{width:1.05em}
+.menu-page .file-status{color:var(--gold);font:400 16px var(--sans);max-width:23em;margin:0 auto}

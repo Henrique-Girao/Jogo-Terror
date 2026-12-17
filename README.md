@@ -18,6 +18,8 @@ A experiência foi concebida para computador, mouse e teclado. Há controles de 
 
 O jogo salva o progresso neste navegador ao concluir ações e durante a exploração. **Continuar** retoma o último ponto salvo. Na edição portátil, preserve o nome e o local do arquivo e use o mesmo navegador e perfil. Janelas privativas e algumas políticas para arquivos locais podem restringir o armazenamento.
 
+Para transferir a partida, abra **Pausa → Partidas → Salvar cópia**. Guarde o arquivo JSON. No menu principal, selecione o ícone de disquete, escolha **Abrir arquivo** e confira o capítulo antes de confirmar. A cópia contém as fotos e pistas da última ação concluída. É possível usá-la mesmo quando o navegador bloqueia o salvamento automático.
+
 > Contém tensão psicológica, sons súbitos, luzes oscilantes e referências a violência e consumo de álcool.
 
 ## Controles

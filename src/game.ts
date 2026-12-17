@@ -135,7 +135,7 @@ export class Game implements Host {
  save(){
   if(!this.active||this.s.stage==='fall')return
   const ok=persist(this.s);this.flashSave=0
-  if(!ok&&!this.savedWarning){this.savedWarning=true;this.hud.note('O navegador bloqueou o salvamento local.',5,true)}
+  if(!ok&&!this.savedWarning){this.savedWarning=true;this.hud.note('O navegador bloqueou o salvamento local. Na pausa, abra Partidas e salve uma cópia.',7,true)}
  }
  maybeSave(){
   if(this.active&&!this.busy&&!this.ui.top&&this.world?.mode==='free')this.save()

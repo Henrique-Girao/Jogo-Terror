@@ -14,7 +14,7 @@ O jogo roda no navegador e usa um único contexto WebGL 2. A construção de mod
 | `public` | Recursos prontos para o cliente. O Vite copia o diretório para a distribuição |
 | `tools` | Compilação de geometria, cálculo de luz, gravações e testes de navegador |
 
-O estado salvo inclui fase, posição, orientação, tarefas concluídas, portas, objetos móveis, itens examinados e fotos. As chaves de preferência e campanha são independentes. O navegador mantém o estado no dispositivo. Não existe servidor para receber as fotos ou o progresso.
+O estado salvo inclui fase, posição, orientação, tarefas concluídas, portas, objetos móveis, itens examinados e fotos. As chaves de preferência e campanha são independentes. O navegador mantém o estado no dispositivo. Não existe servidor para receber as fotos ou o progresso. A tela Partidas usa o mesmo formato versionado para exportar e importar JSON. O leitor descarta campos fora do formato, impede URLs externas no álbum e exige fotos da câmera em JPEG de 848 × 636. Uma cópia sem o campo do álbum continua compatível. O importador confirma a substituição com o jogador antes de iniciar a partida.
 
 O estado persistente muda nas ações concluídas. Uma leitura que ainda está aberta ou uma atividade interrompida pode ser retomada pelo objeto de origem. O esconderijo tem uma posição de retorno segura. Uma interrupção durante a montagem final volta ao instante anterior à troca da lâmpada.
 

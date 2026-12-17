@@ -1,7 +1,8 @@
 import notices from '../third-party.txt?raw'
 import {asset} from '../assets'
+import {description,exportGame,importGame,transferPage} from './transfer'
 import {chapter,chapterLabels,type State} from '../simulation/progress'
-import {hasEnded,restore,storeSettings,type Settings} from '../simulation/save'
+import {restore,storeSettings,type Settings} from '../simulation/save'
 import {icon,el,small,arrow,rule,moth} from './icon'
 const choices=(a:string[][])=>`<nav class="choices" aria-label="Menu">${a.map(([id,title],i)=>`<button type="button" class="choice${i===0?' chosen':''}" data-action="${id}"><i></i><span>${title}</span><i></i></button>`).join('')}</nav>`
 const brand=`<h1 class="brand"><span>Casa</span><span>Errada</span></h1>`
@@ -10,7 +11,7 @@ const controls=[
 ]
 export const controlsPage=()=>`<h2>Como jogar</h2><div class="keys">${controls.map(([key,action])=>`<div><kbd>${key}</kbd><span>${action}</span></div>`).join('')}</div>
  <p class="smallprint">Aproxime-se de um objeto e aponte o centro da tela para ele. Se o mouse estiver livre, arraste para olhar ou use as setas. No toque, deslize à esquerda para andar e à direita para olhar.</p>
- <p class="smallprint">O caderno reúne tarefas, novas pistas e dicas. O progresso é salvo automaticamente neste navegador.</p>`
+ <p class="smallprint">O caderno reúne tarefas, novas pistas e dicas. O jogo salva automaticamente. Use o ícone de disquete no menu principal para transferir partidas.</p>`
 const credits=`<h2>Créditos</h2><div class="credits"><h3>Conceito e história original</h3><p>Henrique Girão</p><h3>Roteiro do jogo e desenvolvimento</h3><p>Codex · OpenAI</p><h3>Direção de arte</h3><p>Modelagem procedural, fotografia e ilustrações geradas para Casa Errada com OpenAI</p><h3>Som e vozes</h3><p>Composição e mixagem originais<br>Voz sintética Faber · Piper, português brasileiro</p><h3>Tecnologia</h3><p>Three.js · Rapier · Embree · Meshoptimizer</p><h3>Tipografia</h3><p>Cinzel · Cormorant Garamond · Alegreya<br>Alegreya Sans · IBM Plex Mono · Special Elite · Caveat</p>
  <p class="smallprint">Obra de ficção. Contém situações de tensão, luzes oscilantes e referências a violência e consumo de álcool.</p>
  <details class="notices"><summary>Licenças e atribuições</summary><pre></pre></details></div>`
@@ -25,11 +26,12 @@ const options=(cfg:Settings)=>{
  <h3>Acessibilidade</h3>${toggle('motion','Balanço da câmera')}${toggle('safe','Suavizar clarões')}${toggle('captions','Legendar sons do ambiente')}${range('size','Tamanho do texto',85,145,'%',5)}${toggle('hints','Mostrar lembretes')}${toggle('dot','Ponto central')}
  </div>`
 }
-export type Page='main'|'pause'|'options'|'controls'|'credits'|'confirm'|'leave'
+export type Page='main'|'pause'|'options'|'controls'|'credits'|'confirm'|'leave'|'copies'|'replace'
 export class Menu{
  page:Page='main'
  root=el('#front')
  paused=false
+ private incoming:State|null=null
  constructor(public config:Settings,private start:(saved:State|null)=>void,private resume:()=>void,private leave:()=>void,private change:()=>void,private sound:(click:boolean)=>void){
   for(const box of [this.root,el('#pause')]){
    box.addEventListener('pointerover',ev=>{
@@ -96,6 +98,27 @@ export class Menu{
    return
   }
   const prev=this.paused?'pause':'main'
+  if(name==='export'){
+   const previous=restore()
+   if(!previous||previous.stage==='end')return
+   exportGame(previous)
+   el('.file-status',this.root).textContent='Guarde o arquivo JSON junto com o jogo.'
+   return
+  }
+  if(name==='import'&&!this.paused){
+   const input=el<HTMLInputElement>('input[type=file]',this.root)
+   input.value=''
+   input.click()
+   return
+  }
+  if(name==='open'&&this.incoming&&!this.paused){
+   const s=this.incoming
+   this.incoming=null
+   this.hide()
+   this.start(s)
+   return
+  }
+  if(name==='back'&&this.page==='replace'){this.show('copies');return}
   if(name==='resume'){this.hide();this.resume();return}
   if(name==='return'){this.hide();this.leave();return}
   if(name==='continue'){this.hide();this.start(restore());return}
@@ -105,13 +128,14 @@ export class Menu{
  }
  hide(){this.root.hidden=true;this.root.replaceChildren()}
  show(page:Page){
+  if(page!=='replace')this.incoming=null
   if(page==='main'||page==='pause')this.paused=page==='pause'
   this.root=el(this.paused?'#pause':'#front')
   this.page=page
   this.root.hidden=false
-  const save=restore()
+  const save=['pause','main','copies','replace'].includes(page)?restore():null
   const full=document.fullscreenEnabled?small('fullscreen','Tela cheia','fullscreen'):''
-  const tools=`<div class="quick">${small('mute','Silenciar áudio','volume')}${full}</div>`
+  const tools=`<div class="quick">${page==='main'?small('copies','Partidas','save'):''}${small('mute','Silenciar áudio','volume')}${full}</div>`
   if(page==='main'){
    const items=[['new','Novo jogo'],['controls','Como jogar'],['options','Opções'],['credits','Créditos']]
    if(save&&save.stage!=='end')items.unshift(['continue','Continuar'])
@@ -125,11 +149,28 @@ export class Menu{
    this.specks()
   } else {
    let content=''
-   if(page==='pause')content=`<div class="pause-title">${moth}<h2>Pausa</h2>${save?`<p>${chapterLabels[chapter(save)]}</p>`:''}</div>${choices([['resume','Retomar'],['controls','Como jogar'],['options','Opções'],['leave','Menu principal']])}`
+   if(page==='pause')content=`<div class="pause-title">${moth}<h2>Pausa</h2>${save?`<p>${chapterLabels[chapter(save)]}</p>`:''}</div>${choices([['resume','Retomar'],['copies','Partidas'],['controls','Como jogar'],['options','Opções'],['leave','Menu principal']])}`
+   else if(page==='copies')content=transferPage(save,this.paused)+arrow('back','Voltar')
+   else if(page==='replace'&&this.incoming){
+    const confirm=save&&save.stage!=='end'?'A partida atual será substituída.':'Continuar a partir deste ponto?'
+    content=`<h2>Abrir esta partida?</h2>${description(this.incoming)}<p class="prompt-note">${confirm}</p>${choices([['back','Cancelar'],['open','Abrir partida']])}`
+   }
    else if(page==='leave'||page==='confirm'){
     content=`<h2>${page==='leave'?'Voltar ao menu?':'Iniciar novo jogo?'}</h2><p class="prompt-note">${page==='leave'?'Seu progresso até a última ação concluída será mantido.':'O novo jogo substituirá o progresso salvo neste navegador.'}</p>${choices([['back','Cancelar'],[page==='leave'?'return':'accept',page==='leave'?'Voltar ao menu':'Iniciar novo jogo']])}`
    }else content=(page==='credits'?credits:page==='options'?options(this.config):controlsPage())+arrow('back','Voltar')
    this.root.innerHTML=`${this.paused?'':`<div class="cover" style="background-image:url('${asset('art/casa.webp')}')"></div>`}<div class="submenu"><section class="menu-page ${page}">${content}</section></div>${tools}`
+  }
+  if(page==='copies'&&!this.paused){
+   const input=el<HTMLInputElement>('input[type=file]',this.root)
+   input.onchange=async()=>{
+    const file=input.files?.[0]
+    if(!file)return
+    const data=await importGame(file).catch(()=>null)
+    if(!input.isConnected)return
+    if(!data){el('.file-status',this.root).textContent='Partida inválida ou incompleta. Escolha uma cópia de Casa Errada em JSON.';return}
+    this.incoming=data
+    this.show('replace')
+   }
   }
   if(page==='credits')el('pre',this.root).textContent=notices
   this.refreshButtons()

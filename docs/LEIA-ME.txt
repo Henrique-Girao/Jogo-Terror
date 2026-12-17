@@ -39,6 +39,12 @@ sem alterar o nome nem mover a pasta. A opção Continuar retoma o último
 ponto salvo. Algumas configurações de privacidade podem impedir que
 o navegador mantenha o progresso. Leia o aviso se ele aparecer na tela.
 
+Para fazer uma cópia da partida com as fotos e pistas, abra Partidas
+na pausa e use Salvar cópia. Guarde o arquivo JSON. Para recuperá-lo,
+clique no disquete no menu principal, escolha Abrir arquivo e confira
+o capítulo antes de confirmar. Use a cópia para mudar de computador ou
+se o navegador impedir o salvamento automático.
+
 Para rever uma pista, abra o caderno e selecione Pistas. A aba Álbum
 permite guardar cópias JPEG das fotografias tiradas dentro do jogo.
 
