@@ -1,6 +1,6 @@
 # Casa Errada
 
-**[Baixar o jogo para computador · Casa-Errada.zip](https://github.com/Henrique-Girao/Jogo-Terror/releases/latest/download/Casa-Errada.zip)** &nbsp; · &nbsp; [Ver versões e mudanças](https://github.com/Henrique-Girao/Jogo-Terror/releases)
+**[Baixar o jogo para computador · Casa-Errada.zip](https://raw.githubusercontent.com/Henrique-Girao/Jogo-Terror/jogavel/Casa-Errada.zip)** &nbsp; · &nbsp; [Ver versões e mudanças](https://github.com/Henrique-Girao/Jogo-Terror/releases)
 
 ![Tela de abertura de Casa Errada](docs/imagens/capa.jpg)
 
