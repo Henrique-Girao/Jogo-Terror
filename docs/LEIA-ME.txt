@@ -48,6 +48,9 @@ se o navegador impedir o salvamento automático.
 Para rever uma pista, abra o caderno e selecione Pistas. A aba Álbum
 permite guardar cópias JPEG das fotografias tiradas dentro do jogo.
 
+A Mesa de luz no menu principal fica disponível depois dos créditos.
+Você pode rever as imagens e baixar suas fotos antes de começar de novo.
+
 Obra de ficção. Contém tensão, sons súbitos, luzes oscilantes e
 referências a violência e consumo de álcool. Créditos e atribuições
 de software e fontes estão disponíveis no menu principal.

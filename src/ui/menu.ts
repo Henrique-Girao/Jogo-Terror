@@ -2,7 +2,8 @@ import notices from '../third-party.txt?raw'
 import {asset} from '../assets'
 import {description,exportGame,importGame,transferPage} from './transfer'
 import {chapter,chapterLabels,type State} from '../simulation/progress'
-import {restore,storeSettings,type Settings} from '../simulation/save'
+import {LightTable} from './light-table'
+import {hasEnded,restore,storeSettings,type Settings} from '../simulation/save'
 import {icon,el,small,arrow,rule,moth} from './icon'
 const choices=(a:string[][])=>`<nav class="choices" aria-label="Menu">${a.map(([id,title],i)=>`<button type="button" class="choice${i===0?' chosen':''}" data-action="${id}"><i></i><span>${title}</span><i></i></button>`).join('')}</nav>`
 const brand=`<h1 class="brand"><span>Casa</span><span>Errada</span></h1>`
@@ -26,12 +27,13 @@ const options=(cfg:Settings)=>{
  <h3>Acessibilidade</h3>${toggle('motion','Balanço da câmera')}${toggle('safe','Suavizar clarões')}${toggle('captions','Legendar sons do ambiente')}${range('size','Tamanho do texto',85,145,'%',5)}${toggle('hints','Mostrar lembretes')}${toggle('dot','Ponto central')}
  </div>`
 }
-export type Page='main'|'pause'|'options'|'controls'|'credits'|'confirm'|'leave'|'copies'|'replace'
+export type Page='main'|'pause'|'options'|'controls'|'credits'|'confirm'|'leave'|'copies'|'replace'|'table'
 export class Menu{
  page:Page='main'
  root=el('#front')
  paused=false
  private incoming:State|null=null
+ private table?:LightTable
  constructor(public config:Settings,private start:(saved:State|null)=>void,private resume:()=>void,private leave:()=>void,private change:()=>void,private sound:(click:boolean)=>void){
   for(const box of [this.root,el('#pause')]){
    box.addEventListener('pointerover',ev=>{
@@ -76,6 +78,7 @@ export class Menu{
     else if(this.page!=='main')this.action('back')
     return
   }
+  if(this.table){this.table.key(event);return}
   if((event.target as HTMLElement)?.matches('input,select'))return
   const list=[...this.root.querySelectorAll<HTMLElement>('.choice')]
   if(code==='Enter'||code==='Space'){
@@ -122,7 +125,10 @@ export class Menu{
   if(name==='resume'){this.hide();this.resume();return}
   if(name==='return'){this.hide();this.leave();return}
   if(name==='continue'){this.hide();this.start(restore());return}
-  if(name==='new'&&restore()&&restore()!.stage!=='end'){this.show('confirm');return}
+  if(name==='new'){
+   const saved=restore()
+   if(saved&&(saved.stage!=='end'||saved.album.length)){this.show('confirm');return}
+  }
   if(name==='new'||name==='accept'){this.hide();this.start(null);return}
   this.show(name==='back'?prev:name as Page)
  }
@@ -133,12 +139,18 @@ export class Menu{
   this.root=el(this.paused?'#pause':'#front')
   this.page=page
   this.root.hidden=false
-  const save=['pause','main','copies','replace'].includes(page)?restore():null
+  this.table=undefined
+  const save=['pause','main','copies','replace','table','confirm'].includes(page)?restore():null
+  if(page==='table'&&!this.paused&&(hasEnded()||save?.stage==='end')){
+   this.table=new LightTable(this.root,save?.stage==='end'?save.album:[],this.sound)
+   return
+  }
   const full=document.fullscreenEnabled?small('fullscreen','Tela cheia','fullscreen'):''
   const tools=`<div class="quick">${page==='main'?small('copies','Partidas','save'):''}${small('mute','Silenciar áudio','volume')}${full}</div>`
   if(page==='main'){
    const items=[['new','Novo jogo'],['controls','Como jogar'],['options','Opções'],['credits','Créditos']]
    if(save&&save.stage!=='end')items.unshift(['continue','Continuar'])
+   if(hasEnded()||save?.stage==='end')items.splice(items.length-1,0,['table','Mesa de luz'])
    this.root.innerHTML=`<div class="cover" style="background-image:url('${asset('art/casa.webp')}')"><div class="glow"></div><div class="dust"></div></div>
     <div class="veil"></div>
     <div class="main-menu">
@@ -152,11 +164,11 @@ export class Menu{
    if(page==='pause')content=`<div class="pause-title">${moth}<h2>Pausa</h2>${save?`<p>${chapterLabels[chapter(save)]}</p>`:''}</div>${choices([['resume','Retomar'],['copies','Partidas'],['controls','Como jogar'],['options','Opções'],['leave','Menu principal']])}`
    else if(page==='copies')content=transferPage(save,this.paused)+arrow('back','Voltar')
    else if(page==='replace'&&this.incoming){
-    const confirm=save&&save.stage!=='end'?'A partida atual será substituída.':'Continuar a partir deste ponto?'
+    const confirm=save&&save.stage!=='end'?'A partida atual será substituída.':save?.album.length?'As fotos da partida anterior sairão da mesa de luz.':'Continuar a partir deste ponto?'
     content=`<h2>Abrir esta partida?</h2>${description(this.incoming)}<p class="prompt-note">${confirm}</p>${choices([['back','Cancelar'],['open','Abrir partida']])}`
    }
    else if(page==='leave'||page==='confirm'){
-    content=`<h2>${page==='leave'?'Voltar ao menu?':'Iniciar novo jogo?'}</h2><p class="prompt-note">${page==='leave'?'Seu progresso até a última ação concluída será mantido.':'O novo jogo substituirá o progresso salvo neste navegador.'}</p>${choices([['back','Cancelar'],[page==='leave'?'return':'accept',page==='leave'?'Voltar ao menu':'Iniciar novo jogo']])}`
+    content=`<h2>${page==='leave'?'Voltar ao menu?':'Iniciar novo jogo?'}</h2><p class="prompt-note">${page==='leave'?'Seu progresso até a última ação concluída será mantido.':save?.stage==='end'?'O novo jogo substituirá seu álbum. Antes de continuar, salve as fotos que quiser na mesa de luz.':'O novo jogo substituirá o progresso salvo neste navegador.'}</p>${choices([['back','Cancelar'],[page==='leave'?'return':'accept',page==='leave'?'Voltar ao menu':'Iniciar novo jogo']])}`
    }else content=(page==='credits'?credits:page==='options'?options(this.config):controlsPage())+arrow('back','Voltar')
    this.root.innerHTML=`${this.paused?'':`<div class="cover" style="background-image:url('${asset('art/casa.webp')}')"></div>`}<div class="submenu"><section class="menu-page ${page}">${content}</section></div>${tools}`
   }
