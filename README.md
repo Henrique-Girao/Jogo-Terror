@@ -1,5 +1,7 @@
 # Casa Errada
 
+**[Baixar o jogo para computador · Casa-Errada.zip](https://github.com/Henrique-Girao/Jogo-Terror/releases/latest/download/Casa-Errada.zip)** &nbsp; · &nbsp; [Ver versões e mudanças](https://github.com/Henrique-Girao/Jogo-Terror/releases)
+
 ![Tela de abertura de Casa Errada](docs/imagens/capa.jpg)
 
 **Ashford, Maine. Sábado, 12 de outubro de 1996.** Henry Mercer tem a casa toda para si. Antes da chuva, ele precisa recolher as cartas, pôr a roupa na máquina e tirar uma foto para a irmã. No alto da escada, a lâmpada queimou outra vez. Isso pode esperar.
@@ -12,13 +14,13 @@ Jogo de terror psicológico em primeira pessoa, em português brasileiro, para u
 
 ## Jogar
 
-Na edição portátil, extraia a pasta e abra **Casa-Errada.html** em um navegador moderno com WebGL 2 e aceleração gráfica. A edição portátil inclui imagens, fontes, áudio e o modelo 3D. Dispensa instalação e acesso à internet.
+Baixe **Casa-Errada.zip** no link acima, extraia o arquivo e abra **Casa-Errada.html** em um navegador moderno com WebGL 2 e aceleração gráfica. A edição portátil inclui imagens, fontes, áudio e o modelo 3D. Dispensa instalação e acesso à internet.
 
 A experiência foi concebida para computador, mouse e teclado. Há controles de toque. Fones de ouvido ajudam a localizar ruídos em outros cômodos. Em **Opções**, ajuste a sensibilidade, o campo de visão, o brilho, a resolução, as legendas de sons, o tamanho do texto e o movimento da câmera. A suavização de clarões vem ativa.
 
 O jogo salva o progresso neste navegador ao concluir ações e durante a exploração. **Continuar** retoma o último ponto salvo. Na edição portátil, preserve o nome e o local do arquivo e use o mesmo navegador e perfil. Janelas privativas e algumas políticas para arquivos locais podem restringir o armazenamento.
 
-Para transferir a partida, abra **Pausa → Partidas → Salvar cópia**. Guarde o arquivo JSON. No menu principal, selecione o ícone de disquete, escolha **Abrir arquivo** e confira o capítulo antes de confirmar. A cópia contém as fotos e pistas da última ação concluída. É possível usá-la mesmo quando o navegador bloqueia o salvamento automático.
+Antes de atualizar o jogo, guarde uma cópia da partida. Para transferir a partida, abra **Pausa → Partidas → Salvar cópia**. Guarde o arquivo JSON. No menu principal, selecione o ícone de disquete, escolha **Abrir arquivo** e confira o capítulo antes de confirmar. A cópia contém as fotos e pistas da última ação concluída. É possível usá-la mesmo quando o navegador bloqueia o salvamento automático.
 
 Depois dos créditos, abra **Mesa de luz** no menu principal para rever as imagens da história e o álbum da partida concluída. Use as setas ou as miniaturas. A opção **Salvar foto** baixa um JPEG. Guarde as fotos desejadas antes de substituir a partida.
 

@@ -61,3 +61,9 @@ OPENBLAS_NUM_THREADS=1 python3 tools/speech.py
 Para renderizar apenas algumas falas, passe os respectivos identificadores ao script. O processamento muda a reverberação, a faixa de frequência e o caráter da gravação conforme a origem da voz.
 
 **Distribuição.** `npm run notices` atualiza os avisos incorporados ao menu de créditos. `npm run build` verifica os tipos, gera a versão HTTP e reúne JavaScript, fontes, imagens, áudio e geometria no HTML portátil. A compilação não requer um serviço externo.
+
+## Pacote para jogar
+
+Depois de `npm run build`, execute `python3 tools/package.py` com Python 3.8 ou mais recente. O script grava `dist/Casa-Errada.zip` com o HTML portátil e o guia em português. Em seguida, lê os arquivos de volta, compara os bytes com os originais e imprime o SHA-256 do ZIP.
+
+Uma publicação do jogo no GitHub usa a revisão do código que gerou o pacote. Anexe o ZIP com o mesmo nome em cada versão e marque como atual a que deve ser oferecida no [link de download](https://github.com/Henrique-Girao/Jogo-Terror/releases/latest/download/Casa-Errada.zip). A cópia publicada pode ser conferida pelo SHA-256 nas notas da versão. O código-fonte fica disponível separadamente.
