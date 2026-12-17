@@ -212,6 +212,7 @@ export class Soundtrack{
   this.ambient('coast',isDay?.082:0)
   this.ambient('wind',night?.022:isDay?.043:.081)
   this.ambient('night',night?.072:0)
+  this.ambient('water',now==='drip'&&!has(s,'tapOff')?.27:0,[-4.901,4.12,-.226])
   this.ambient('rain',!safe?(room==='guest'&&s.motion.sash?.225:this.at[1]<-1?.038:.1):0)
   this.ambient('snow',this.targetHiss)
   this.ambient('fridge',!black?.068:0,ice)

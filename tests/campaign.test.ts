@@ -33,7 +33,7 @@ test('A rota da porta à escada atravessa todos os capítulos com colisão e mir
  assert.ok(['post','news','photo','book','negative','print','pub','tag','pool','tape','tracks','file','radio','address','case'].every(id=>s.pages.includes(id)))
  assert.ok(['attic','dining','kitchen','guest','spare','boiler','study','hall','laundry','darkroom'].every(id=>[...places].some(r=>r===id)))
  assert.deepEqual([...new Set(stops.map(stop=>stop.stage))],phases.filter(p=>p!=='fall'&&p!=='end'))
- assert.equal(new Set(stops.flatMap(stop=>stop.puzzles)).size,19)
+ assert.equal(new Set(stops.flatMap(stop=>stop.puzzles)).size,20)
  assert.equal(stops.at(-1)?.id,'highLamp')
  assert.ok(has(s,'storedDishes')&&has(s,'hung')&&has(s,'bulb')&&has(s,'steps'))
 })

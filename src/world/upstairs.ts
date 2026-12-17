@@ -218,6 +218,18 @@ function bath(){
  })
  wallSwitch(-2.2,-3.464,-Q,'swBath')
  washstand(-4.901,-.193,PI,2.437)
+ group(-4.901,0,-.193,PI,()=>{
+  use('tap',0,.996,0,.557,.306,.448,{radius:2.29})
+  use('glass',0,1.657,-.167,.68,1,.12,{radius:2.31})
+  variant('stream',()=>{
+   cyl(emissive('#b3dde2',.72),0,1.009,.04,.009,.091,.007,8)
+   for(let i=0;i<4;i++)ring(steel,.008,.99-.004*i,.046,.034+i*.012,.003,[-Q,0,0],18)
+   ball('#bacdd2',-.024,.988,.059,.018,.021,.016)
+  })
+  variant('steam',()=>{
+   panel(paint(milk,{color:'#b4b7af',scale:.53}),0,1.65,-.179,.621,.966)
+  })
+ })
  toilet(-7.226,-1.323,Q)
  carpet(-5.041,-1.443,2.108,1.047,'#a0c5bc',0,1,'mat2')
  group(-6.581,0,-5.425,0,()=>{

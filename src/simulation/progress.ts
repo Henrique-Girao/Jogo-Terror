@@ -1,6 +1,6 @@
 import {defaultPose,type Room,type Focus} from '../world/plan'
 export const phases=[
- 'home','cook','meal','ring','stopped','wind','signal','portrait','blackout','encounter',
+ 'home','cook','meal','ring','stopped','wind','drip','signal','portrait','blackout','encounter',
  'archive','desk','expose','lookup','callBar','coat','danger','attic','listen','knock',
  'files','tune','letter','overlay','prepare','declare','quiet','tidy','supplies','height','fall','end'
 ] as const
@@ -34,6 +34,7 @@ export function householdTime(s:State){
 export function go(s:State,next:Phase){
  s.stage=next;s.areaTime=0
  if(next==='wind')s.motion.sash=1
+ if(next==='drip'){s.motion.bathDoor=1;s.motion.sash=0}
  if(next==='signal')s.motion.sash=0
  if(next==='blackout')s.flash=true
  if(next==='encounter'){s.motion.labDoor=1}
@@ -84,7 +85,10 @@ export function current(s:State):Task {
  case 'ring':return task('phone','hall','Atender o telefone','O telefone do hall está tocando.','Fica no aparador em frente à escada, perto do abajur.')
  case 'stopped':return task('clock','hall','Ver por que o relógio parou','O pêndulo parou de bater quando desliguei.','O relógio está na parede entre o aparador do telefone e a cozinha.')
  case 'wind':return task('sash','guest','Conferir a janela lá em cima','É a janela do quarto de hóspedes. Tenho certeza de que deixei o trinco no lugar.','Volte ao quarto de hóspedes no andar de cima. Olhe para o trinco na janela que dá para a rua.')
- case 'signal':return task('tv','living','Desligar a televisão','Dá pra ouvir o chiado daqui de cima.','Na sala de estar, procure o televisor ao lado da passagem para a cozinha. Ajuste o canal e a estabilidade até a imagem aparecer.')
+ case 'drip':return has(s,'tapOff')
+  ?task('glass','bath','Limpar o espelho','Só um vidro embaçado. Mas tem alguma coisa desenhada ali, do lado de dentro.','Olhe acima da pia. Passe a mão no espelho até enxergar a reflexão. Também é possível manter Espaço pressionado.')
+  :task('tap','bath','Fechar a torneira do banheiro','Escuto o barulho da água do outro lado do corredor.','Saia do quarto de hóspedes e siga por trás da escada do sótão. O banheiro é a porta no fundo à esquerda, em frente ao quarto dos arquivos.')
+ case 'signal':return task('tv','living','Desligar a televisão','Dá pra ouvir o chiado daqui de cima.','Na sala de estar, procure o televisor ao lado da passagem para a cozinha. Use os números do espelho. Canal 6. Estabilidade 7.')
  case 'portrait':return task('photo','hall','Examinar o que apareceu na mesa','No lugar em que o telefone aparece na televisão, há uma coisa branca.','Olhe entre o telefone e a base do abajur. Examine os dois lados da fotografia.')
  case 'blackout':return task('breaker','boiler','Restabelecer a luz','O quadro de força fica perto da caldeira, no porão.','Nos fundos do hall, desça por baixo da escada principal. Dê a volta na escada pelo depósito. Na sala da caldeira, procure o painel metálico na parede oposta à entrada.')
  case 'encounter':return task('visitor','hall','Voltar ao telefone','Tem alguém me chamando do hall.','Suba do porão e volte para o centro do hall. Olhe na direção da entrada.')
@@ -116,6 +120,9 @@ export function targetId(s:State){
 }
 export function shown(s:State,id:string){
  switch(id){
+  case 'cameraBody':return !has(s,'camera')
+  case 'stream':return s.stage==='drip'&&!has(s,'tapOff')
+  case 'steam':return s.stage==='drip'
   case 'post':return !has(s,'mail')||s.stage==='letter'
   case 'foreign':return s.stage==='portrait'
   case 'bags':return !has(s,'bags')

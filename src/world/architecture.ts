@@ -65,6 +65,12 @@ function casing(w:number,b:number,t:number,m:M,window=false){
 }
 function sash(w:number,h:number,style:Style,id?:string,shade?:string){
  const m=milk
+ // Close the reveals right up to the outside pane, including the shallow
+ // basement windows. The trim alone leaves a slit when seen at an angle.
+ for(const side of [-1,1]){
+  box(vertical(m),side*(w/2+.018),h*.5,-.038,.039,h+.006,.168)
+  box(m,0,side<0?-.018:h+.018,-.038,w+.065,.039,.168)
+ }
  // Outside imagery uses world-space view rays in the material shader.
  panel({color:'#ffffff',map:'yard',unlit:true,noShadow:true},0,h/2,-.109,w+.02,h+.02)
  day(0,h*.5,.09,w*.87,h*.87,w*1.75)
@@ -285,8 +291,10 @@ export function buildStairs(i:number){
  block(vertical(oak),x+width/2-.027,h/2,1.409,.091,h,span)
  }
  box(m,bx,h-.058,1.4,.19,.156,span)
- box(m,x,h-.049,near,width,.154,.092)
- box(m,x,h-.071,far,width,.146,.078)
+ box(m,x,h-.08,near,width+.04,.18,.092)
+ box(m,x,h-.076,far,width+.04,.18,.078)
+ // The finish flooring is 16 cm above the ceiling surface downstairs.
+ box(vertical(m),x+sgn*(width/2+.006),h-.079,1.4,.052,.164,span+.028)
  solid(bx,h*.5+.49,1.4,.122,h+1.12,span+.122)
  if(i!==0)solid(x,h+.464,near,width,.978,.115)
  if(i===2)solid(x,.67,far,width,1.34,.103)

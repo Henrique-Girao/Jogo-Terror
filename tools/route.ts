@@ -9,7 +9,7 @@ import {act,reduce,type Puzzle,type Script} from '../src/simulation/story'
 
 export const schedule=[
  'mail','bags','fridge','pantryDoor','pantry','sink','guestDoor','sash','bedDoor','hamper','washer','stove','meal',
- 'phone','clock','sash','tv','photo','breaker','visitor',
+ 'phone','clock','sash','tap','glass','tv','photo','breaker','visitor',
  'album','officeDoor','deskDrawer','negative','officeDoor','labDoor','develop','labDoor','officeDoor','directory','phone',
  'wardrobe','coat','hide','ledger','trunk','tape','stereo','front','officeDoor','index','radio','mail','viewer','meal','visitor',
  'washer','line','sink','pantryDoor','bulb','steps','highLamp'

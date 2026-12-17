@@ -4,7 +4,7 @@ import {locate,levels,type Rect,type Room} from '../world/plan'
 type WindowRect=[number,number,number,number]
 interface Portal {a:Room;b:Room;corners:T.Vector3[];door?:string}
 function opening(a:Room,b:Room,x:number,z:number,level:number,dx:number,dz:number,door?:string,stair=false):Portal{
- const bottom=levels[level]-(stair?.31:.08),top=levels[level]+(stair?.4:2.51)
+ const bottom=levels[level]-(stair?.31:.08),top=levels[level]+(stair?1.23:2.51)
  const corners=[]
  for(const u of [-1,1])for(const v of [-1,1])for(const y of [bottom,top])corners.push(new T.Vector3(x+dx*u,y,z+dz*v))
  return {a,b,corners,door}
@@ -79,7 +79,6 @@ export class Visibility {
      if(o.a!==r&&o.b!==r)continue
      const other=o.a===r?o.b:o.a
      if(path.has(other))continue
-     if(other==='cellar'&&z>3.85&&y>1.04)continue
      if(other==='attic'&&y<2.7)continue
      if(other==='shop'&&y>.4&&r==='cellar')continue
      if(o.door){
@@ -88,6 +87,13 @@ export class Visibility {
      }
      const c=this.clip(o.corners,rect)
      if(!c)continue
+     // The cellar mesh also contains the newel on the ground floor.
+     // From the front of the stairs the risers hide the rooms below it.
+     if(other==='cellar'&&z>3.85&&y>1.04){
+      this.visible.add('cellar')
+      bounds.set('cellar',c)
+      continue
+     }
      path.add(other);visit(other,c,path);path.delete(other)
     }
   }

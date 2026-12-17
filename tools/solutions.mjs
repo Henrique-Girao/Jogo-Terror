@@ -4,6 +4,7 @@ export const solutions={
  washer:'heat heat cycle scoop run',
  latch:'lower ~lower lever',
  stove:'ring3 heat start',
+ mist:'sweep ~glass sweep',
  screen:'channel channel channel vhold=7 off',
  power:'load1 load2 main',
  files:'year2 month6 file3',
@@ -23,7 +24,7 @@ export async function solve(p,name){
  const board=p.locator('.puzzle-'+name)
  for(const item of solutions[name].split(' ')){
   if(item.startsWith('~')){
-   const selector={rinse:'.sponge.rest',lower:'[data-do="lower"]:disabled',image:'.lab-print[data-phase="1"]',side:'.puzzle-board:not(.running) .counter'}[item.slice(1)]
+   const selector={glass:'.mirror-pane .clear',rinse:'.sponge.rest',lower:'[data-do="lower"]:disabled',image:'.lab-print[data-phase="1"]',side:'.puzzle-board:not(.running) .counter'}[item.slice(1)]
    await board.locator(selector).waitFor({state:'attached',timeout:30000});continue
   }
   if(item.includes('=')){

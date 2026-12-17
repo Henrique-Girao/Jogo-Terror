@@ -93,3 +93,17 @@
  .tube-controls input{width:7em}
 }
 
+
+.puzzle-mist{background:radial-gradient(ellipse,#24282289,#080f0dd9)}
+.puzzle-mist .puzzle-board{font-size:min(3.9vw,2.69vh,28px);gap:.95em}
+.mirror-rim{position:relative;background:var(--steel);padding:.37em;border-radius:.17em;box-shadow:.08em .2em .13em #030503,.184em .31em .43em #0006}
+.mirror-pane{width:15.1em;height:19.63em;position:relative;overflow:hidden;isolation:isolate;border:.17em solid #1b201d}
+.mirror-pane>*{width:100%;height:100%;position:absolute;inset:0}
+.mirror-pane img{transform:scaleX(-1);object-fit:cover;filter:saturate(.5) contrast(.83) brightness(.83) blur(.025em);pointer-events:none}
+.mirror-pane:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 1.7em #111918bd;pointer-events:none;background:linear-gradient(110deg,#fffdf429,transparent 47%,#caddd335);border:.16em solid #e2ede842}
+.mirror-pane canvas{opacity:.904;cursor:grab;touch-action:none;transition:opacity 1s;z-index:2;mask-image:radial-gradient(ellipse 95% 76% at center,#000 55%,#0006)}
+.mirror-pane canvas:active{cursor:grabbing}
+.mirror-pane .clear{opacity:.085;cursor:default}
+.marks{color:#e0dfbb;pointer-events:none;filter:drop-shadow(.04em .05em .07em #14140b);transform:rotate(-3deg)}
+.puzzle-mist .metal-key{font-size:max(15px,1em)}
+

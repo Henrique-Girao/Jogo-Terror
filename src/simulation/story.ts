@@ -1,7 +1,7 @@
 import {has,mark,addPage,since,until,between,go,reconcile, type Phase,type State} from './progress'
 import type {Focus} from '../world/plan'
 import type {Voice} from './voices'
-export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'screen'|'power'|'files'|'lab'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
+export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'mist'|'screen'|'power'|'files'|'lab'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
 export type Fx='letter'|'tick'|'zip'|'pour'|'beep'|'open'|'water'|'latch'|'wash'|'creak'|'page'|'switch'|'dryer'|'impact'|'click'|'steps'|'dial'|'busy'|'hang'|'answer'|'knock'|'hum'|'drop'|'blackout'|'static'|'flash'|'dinner'|'night'|'quiet'|'chime'|'breathe'|'tray'|'snap'|'appear'|'vanish'|'reverse'|'floor'|'safe'|'rustle'|'stool'
 export type Cue=
  |{kind:'line';text?:string;voice?:Voice;duration?:number}
@@ -96,10 +96,19 @@ export function actions(s:State,id:string):Script {
   if(k==='tidy'&&!has(s,'hung'))return [puzzle('hang'),done('hung'),fx('rustle'),say('Amanhã cedo já vai estar tudo seco. Vou guardar os pratos.')]
   return [say('A corda que meu pai pôs aqui ainda aguenta.')]
  case 'sash':
-  if(k==='wind')return [fx('latch'),move({sash:0}),say('O trinco está inteiro. Como é que subiu sozinho?'),fx('floor'),wait(.45),next('signal'),fx('static'),say('A televisão?')]
+  if(k==='wind')return [fx('latch'),move({sash:0}),say('O trinco está inteiro. Como é que subiu sozinho?'),fx('floor'),wait(.45),next('drip'),fx('water'),say('Água correndo. No banheiro?')]
   if(!has(s,'sash'))return [puzzle('latch'),move({sash:0}),fx('latch'),done('sash'),say('Agora sim. Bem presa.')]
   if(since(s,'quiet'))return [say('Parou de chover.')]
   return [say('Está bem trancada.')]
+ case 'tap':
+  if(k==='drip'&&!has(s,'tapOff'))return [fx('click'),done('tapOff'),wait(.52),say('A água está gelada. Como é que o espelho embaçou?')]
+  return [say('A torneira está fechada.')]
+ case 'glass':
+  if(k==='drip'){
+   if(!has(s,'tapOff'))return [say('Melhor fechar a água antes que a pia transborde.')]
+   return [puzzle('mist'),page('mist'),next('signal'),fx('static'),say('Esse chiado… é a televisão lá embaixo.')]
+  }
+  return [say(s.pages.includes('mist')?'O vidro está limpo.':'Esqueci de fazer a barba. Deixo pra amanhã.')]
  case 'highLamp':
   if(k==='height')return [scene('bulb'),fx('stool'),puzzle('bulb'),next('fall'),scene('fall'),next('end'),scene('finish')]
   return [done('defer'),say('A lâmpada de cima queimou de novo. Depois eu busco a escadinha.')]
@@ -181,9 +190,9 @@ export function actions(s:State,id:string):Script {
 }
 function normalOutside(s:State){return until(s,'ring')?'Vai chover. Hoje eu fico em casa.':since(s,'quiet')?'O céu já está abrindo.':'Só a minha sombra no vidro.'}
 const labels:Record<string,string>={
- phone:'Usar telefone',front:'Conferir a porta',mail:'Recolher correspondência',clock:'Examinar relógio',photo:'Pegar fotografia',bulb:'Lâmpada reserva',pantry:'Prateleira da despensa',fridge:'Abrir geladeira',sink:'Examinar pia',stove:'Examinar fogão',radio:'Ligar o rádio',recipe:'Ler receita',bags:'Separar compras',tv:'Ligar televisão',remote:'Usar controle remoto',caseNote:'Examinar estojo',stereo:'Examinar toca-fitas',directory:'Lista telefônica',negative:'Pegar negativo',index:'Consultar fichário',news:'Ler jornal',meal:'Examinar mesa',highLamp:'Examinar lâmpada',joNote:'Ver fotografia',hamper:'Pegar cesto de roupa',sash:'Conferir janela',coat:'Examinar paletó',hide:'Entrar no guarda-roupa',album:'Consultar arquivo',viewer:'Usar mesa de luz',washer:'Examinar lavadora',line:'Verificar varal',washNote:'Ler instruções',steps:'Escadinha de madeira',develop:'Examinar ampliador',chemistry:'Ler ficha do laboratório',breaker:'Verificar quadro de força',tape:'Pegar fita',trunk:'Examinar baú',ledger:'Examinar folha de pontuação',visitor:'Falar com a visita'
+ tap:'Examinar torneira',glass:'Olhar o espelho',oldCamera:'Câmera de meu pai',phone:'Usar telefone',front:'Conferir a porta',mail:'Recolher correspondência',clock:'Examinar relógio',photo:'Pegar fotografia',bulb:'Lâmpada reserva',pantry:'Prateleira da despensa',fridge:'Abrir geladeira',sink:'Examinar pia',stove:'Examinar fogão',radio:'Ligar o rádio',recipe:'Ler receita',bags:'Separar compras',tv:'Ligar televisão',remote:'Usar controle remoto',caseNote:'Examinar estojo',stereo:'Examinar toca-fitas',directory:'Lista telefônica',negative:'Pegar negativo',index:'Consultar fichário',news:'Ler jornal',meal:'Examinar mesa',highLamp:'Examinar lâmpada',joNote:'Ver fotografia',hamper:'Pegar cesto de roupa',sash:'Conferir janela',coat:'Examinar paletó',hide:'Entrar no guarda-roupa',album:'Consultar arquivo',viewer:'Usar mesa de luz',washer:'Examinar lavadora',line:'Verificar varal',washNote:'Ler instruções',steps:'Escadinha de madeira',develop:'Examinar ampliador',chemistry:'Ler ficha do laboratório',breaker:'Verificar quadro de força',tape:'Pegar fita',trunk:'Examinar baú',ledger:'Examinar folha de pontuação',visitor:'Falar com a visita'
 }
-const verbs:Record<string,string>={pantry:'Guardar produtos secos',fridge:'Guardar leite e manteiga',sink:'Lavar a louça',stove:'Preparar a sopa',meal:'Jantar',phone:'Atender telefone',sash:'Fechar janela',washer:'Lavar a roupa',breaker:'Abrir quadro de força',trunk:'Examinar fecho',develop:'Revelar negativo',highLamp:'Trocar a lâmpada',steps:'Pegar escadinha',bulb:'Pegar lâmpada',line:'Estender roupa',tv:'Ajustar televisão',radio:'Sintonizar rádio',stereo:'Ouvir a fita'}
+const verbs:Record<string,string>={tap:'Fechar torneira',glass:'Limpar o espelho',pantry:'Guardar produtos secos',fridge:'Guardar leite e manteiga',sink:'Lavar a louça',stove:'Preparar a sopa',meal:'Jantar',phone:'Atender telefone',sash:'Fechar janela',washer:'Lavar a roupa',breaker:'Abrir quadro de força',trunk:'Examinar fecho',develop:'Revelar negativo',highLamp:'Trocar a lâmpada',steps:'Pegar escadinha',bulb:'Pegar lâmpada',line:'Estender roupa',tv:'Ajustar televisão',radio:'Sintonizar rádio',stereo:'Ouvir a fita'}
 export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:string){
  if(f.text)return f.text
  const id=f.id

@@ -27,6 +27,12 @@ async function layers(keys:string[]){
 }
 export async function materials(keys:string[], lights:Light[]){
  const [albedo,lightmap,street]=await Promise.all([layers(keys),texture('house/luz.webp'),texture('art/rua.webp')])
+ // Baked reflected views avoid a recursive render pass for oxidized, soft mirrors.
+ const reflected=new Map<string,T.Texture>()
+ await Promise.all(['attic','bath','master','wc'].map(async id=>{
+  const img=await texture('art/mirror-'+id+'.webp')
+  reflected.set(id,img)
+ }))
  lightmap.minFilter=T.LinearFilter;lightmap.generateMipmaps=false
  const uniforms={
   uMap:{value:albedo},uLight:{value:lightmap},uWorld:{value:street},
@@ -48,7 +54,7 @@ export async function materials(keys:string[], lights:Light[]){
    glslVersion:T.GLSL3,
    side:T.FrontSide,
    defines:softwareDevice()?{MOBILE_LITE:1}:{},
-   uniforms:{...uniforms,uRoom:{value:1},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
+   uniforms:{...uniforms,uReflection:{value:reflected.get(room)??street},uRoom:{value:1},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
    vertexShader:`
     in vec2 uv1;
     in vec4 _tint;
@@ -83,7 +89,7 @@ export async function materials(keys:string[], lights:Light[]){
     in vec3 p;
     in vec3 n;
     uniform sampler2DArray uMap;
-    uniform sampler2D uLight,uWorld;
+    uniform sampler2D uLight,uWorld,uReflection;
     uniform float uTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
     uniform vec4 uSources[6];
     uniform vec3 uFlashDir;
@@ -160,8 +166,13 @@ export async function materials(keys:string[], lights:Light[]){
         base=base*.14+snow*uSignal;
       }
       if(layer==uMirror){
-        vec3 outside=texture(uWorld,vec2(.48+.34*R.x,.45-.48*R.y)).rgb;
-        base=vec3(.039,.046,.045)+outside*radiance*.3;
+        vec2 ray=vec2(dot(R,vec3(-N.z,0.,N.x)),-R.y);
+        vec2 coord=.5+.31243*ray/max(.49,dot(R,N));
+        vec3 reflected=texture(uReflection,clamp(coord,.004,.996)).rgb;
+        float edge=smoothstep(.32,.58,max(abs(coord.x-.5),abs(coord.y-.5)));
+        float haze=.011+.026*edge+.006*hash(floor(tc*421.));
+        vec3 dim=vec3(.16,.185,.16)*radiance;
+        base=reflected*reflected*dim*(1.9-edge)+haze*sat(lamp+sky+.27)+fr*.034;
       }
       if(uFlash>.001&&layer!=uMapYard){
         float k=dot(-V,uFlashDir);

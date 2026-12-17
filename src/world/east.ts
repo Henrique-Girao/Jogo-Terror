@@ -108,8 +108,13 @@ export function study(){
  frame(6.508,1.822,6.329,PI,.845,1.037,0)
  fixture(4.481,3.643,.34,2.54)
  table(6.891,5.745,PI,1.157,.683,.829,wood,undefined,()=>{
-  camera(0,.005,.023,.238,1.13)
-  look('oldCamera','Câmera de meu pai','Ele fotografava todo mundo que passava pela loja. Às vezes nem tirava a tampa da lente.',.023,.12,0,.401,.271,.444)
+  variant('cameraBody',()=>{
+   camera(0,.005,.023,.238,1.13)
+   box(black,.015,.12,-.087,.341,.226,.116,.238)
+   box(steel,.003,.282,.028,.161,.087,.08,.238)
+   box(porcelain,.014,.284,.065,.143,.064,.012,.238)
+   use('oldCamera',.023,.156,0,.422,.337,.444,{radius:2.4})
+  })
   snapshot(-.36,0,-.071,5,.17)
   book(.381,.006,.138)
  })
