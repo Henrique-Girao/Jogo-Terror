@@ -1,4 +1,5 @@
 import {getBytes} from '../assets'
+import {diction,syllable} from './diction'
 import {voices,type Voice} from './voices'
 import {between,has,normal,since,until,type State} from './progress'
 import type {Settings} from './save'
@@ -24,6 +25,8 @@ export class Soundtrack{
  private wet!:GainNode
  private fxBus!:GainNode
  private voiceSample?:Sound
+ private tracks=new Map<string,Float32Array>()
+ private performance?:{curve:Float32Array;start:number}
  private rendered=new Map<string,AudioBuffer>()
  private loading=new Map<string,Promise<void>>()
  private layers=new Map<string,Sound>()
@@ -75,6 +78,7 @@ export class Soundtrack{
    const job=(async()=>{
     try{
      const clip=await c.decodeAudioData(await getBytes((voice?'sound/':'audio/')+key+'.mp3'))
+     if(voice&&voices[key as Voice][0]==='A visita')this.tracks.set(key,diction(clip.getChannelData(0),clip.sampleRate))
      this.rendered.set(key,clip)
     }catch{console.warn('Não foi possível ler o som',key)}
    })()
@@ -141,7 +145,7 @@ export class Soundtrack{
  reset(title:boolean){
   for(const snd of this.live)snd.source.stop()
   this.layers.clear()
-  this.voiceSample=undefined;this.title=title;this.quiet=0;this.chatter=0;this.targetHiss=0
+  this.voiceSample=undefined;this.performance=undefined;this.title=title;this.quiet=0;this.chatter=0;this.targetHiss=0
   this.tickTime=.5;this.ringTime=.1;this.upTime=0
   if(this.c)this.house.gain.value=1
   if(title)this.ambient('theme',.21)
@@ -183,9 +187,16 @@ export class Soundtrack{
  voice(key:Voice){
   this.stopVoice()
   this.voiceSample=this.play(key,1,1,false,this.speech)
+  const curve=this.tracks.get(key)
+  if(this.c&&this.voiceSample&&curve)this.performance={curve,start:this.c.currentTime}
   return this.rendered.get(key)?.duration??0
  }
+ articulation(){
+  if(!this.c||!this.performance)return 0
+  return syllable(this.performance.curve,this.c.currentTime-this.performance.start)
+ }
  stopVoice(){
+  this.performance=undefined
   if(!this.voiceSample)return
   const c=this.c!,snd=this.voiceSample
   smooth(snd.level.gain,0,c,.009)

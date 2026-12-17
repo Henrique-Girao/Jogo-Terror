@@ -235,17 +235,17 @@ export class HouseRuntime{
    this.previousFov=target;this.v.camera.fov=target;this.v.camera.updateProjectionMatrix()
   }
  }
- render(dt:number,talking:boolean,draw=true){
+ render(dt:number,voice:number,draw=true){
   const s=this.state
   this.time+=dt
   const actor=this.actor
   if(actor){
    this.visitor.place(actor.at,actor.yaw)
-   this.visitor.update(dt,talking,actor.gait,actor.light,actor.tilt)
+   this.visitor.update(dt,voice,actor.gait,actor.light,actor.tilt)
   }else if(guestReady(s)&&this.mode==='free'){
    const yaw=Math.atan2(s.pose.at[0]-arrival[0],s.pose.at[2]-arrival[2])
    this.visitor.place(arrival,yaw)
-   this.visitor.update(dt,false,0,.435,.07)
+   this.visitor.update(dt,0,0,.435,.07)
   }else this.visitor.hide()
   this.light(dt);this.updateCamera(dt)
   this.animate=Math.max(0,this.animate-dt)

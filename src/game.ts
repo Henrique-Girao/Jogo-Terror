@@ -94,7 +94,7 @@ export class Game implements Host {
    this.lens.close();this.scenes.reset()
    this.hud.setup(this.s,this.input.touch,!save)
    this.hud.shade(.97)
-   this.world.render(.01,false)
+   this.world.render(.01,0)
    this.active=true;this.paused=false;this.busy=false;this.playing=false;this.saying=undefined
    this.input.reset();this.input.cursor(false)
    this.last=performance.now();this.flashSave=0
@@ -308,7 +308,7 @@ export class Game implements Host {
   if(render){
    this.idle=.096
    if(!panel)w.adapt(actual)
-   w.render(dt,this.saying!==undefined&&voices[this.saying][0]==='A visita')
+   w.render(dt,this.sound.articulation())
   }
   if(this.lens.active)this.lens.update()
   if(canLook){
