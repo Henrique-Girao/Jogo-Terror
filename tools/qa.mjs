@@ -16,13 +16,18 @@ try{
  await server.listen()
  await run('tools/route.ts','--import','tsx')
  await run('tools/first-run.mjs')
+ await run('tools/touch-test.mjs')
+ await run('tools/layout.mjs')
  await run('tools/campaign.mjs')
  await run('tools/album-test.mjs')
  await run('tools/side-stories.mjs')
  await run('tools/transfer-test.mjs')
  await run('tools/shelter-test.mjs')
  await run('tools/visibility.mjs')
- if(process.argv.includes('--portable'))await run('tools/offline-test.mjs')
+ if(process.argv.includes('--portable')){
+  await run('tools/offline-test.mjs')
+  await run('tools/offline-ending.mjs')
+ }
 }finally{
  await server.close()
 }
