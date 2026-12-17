@@ -16,6 +16,8 @@ import {journal} from './ui/journal'
 import {examine} from './ui/inspect'
 import {Controller,type InputKind} from './ui/input'
 import {Scenes} from './scenes'
+import {InstantCamera} from './instant'
+import './ui/album.css'
 
 export class Game implements Host {
  canvas=el<HTMLCanvasElement>('#world')
@@ -29,6 +31,7 @@ export class Game implements Host {
  menu=new Menu(this.cfg,s=>void this.start(s),()=>this.resume(),()=>this.leave(),()=>this.apply(),click=>this.sound.menu(click))
  ui=new Panels(this)
  scenes=new Scenes(this)
+ lens=new InstantCamera(this)
  get house(){return this.world.v.house}
  get locked(){return !this.active||this.paused||!!this.ui.top}
  active=false
@@ -88,7 +91,7 @@ export class Game implements Host {
    await Promise.all([this.loading,this.sound.load()])
    if(scene!==this.generation)return
    this.world.reset(this.s)
-   this.scenes.reset()
+   this.lens.close();this.scenes.reset()
    this.hud.setup(this.s,this.input.touch,!save)
    this.hud.shade(.97)
    this.world.render(.01,false)
@@ -154,7 +157,7 @@ export class Game implements Host {
   this.generation++
   this.active=this.paused=this.playing=this.busy=this.titleHold=false;this.saying=undefined
   this.input.reset();this.input.cursor(true)
-  this.ui.clear();this.timeline.cancel();this.hud.reset()
+  this.lens.close();this.ui.clear();this.timeline.cancel();this.hud.reset()
   this.sound.suspend(false);this.sound.reset(true)
   el('#cinema').hidden=true;el('#cinema').replaceChildren()
   this.menu.show('main')
@@ -168,9 +171,14 @@ export class Game implements Host {
   if(this.titleHold)return
   if(command==='pause'){this.pause();return}
   if(this.locked)return
+  if(command==='lens'&&!this.busy&&this.world.mode==='free'&&this.s.stage!=='danger'){
+   this.lens.toggle()
+   return
+  }
   if(command==='use'){
    if(this.playing){this.cancelVoice();return}
    if(this.busy||this.world.mode!=='free')return
+   if(this.lens.active){void this.run([{kind:'scene',key:'exposure'},...actions(this.s,'keepsake')]);return}
    const f=this.world.select()
    if(!f)return
    if(this.s.stage==='danger'&&f.id!=='hide')return
@@ -181,7 +189,7 @@ export class Game implements Host {
    this.s.flash=!this.s.flash;this.fx('switch');this.hud.flash()
   }
   if((command==='book'||command==='map')&&!this.busy&&this.s.stage!=='danger'){
-   this.fx('page')
+   this.lens.close();this.fx('page')
    void journal(this.ui,command==='map'?'map':'tasks')
   }
  }
@@ -207,6 +215,7 @@ export class Game implements Host {
   this.input.keys.add(e.code)
   if(e.repeat)return
   switch(e.code){
+   case 'KeyV':this.issue('lens');break
    case 'KeyF':this.issue('flash');break
    case 'KeyJ':case 'Tab':this.issue('book');break
    case 'KeyM':this.issue('map');break
@@ -216,6 +225,7 @@ export class Game implements Host {
  async run(script:Script){
   if(this.busy||!this.active||!script.length)return
   const id=this.generation
+  if(this.lens.active&&!(script[0].kind==='scene'&&script[0].key==='exposure'))this.lens.close()
   this.busy=true
   try{
    const list=[...script]
@@ -291,7 +301,7 @@ export class Game implements Host {
   }
   const danger=s.stage==='danger'?Math.min(1,s.areaTime*.087+.25):0
   this.sound.update(s,w.room,dt,danger,w.mode==='talk',panel,t=>this.hud.caption(t))
-  const canLook=walking&&!this.busy
+  const canLook=walking&&!this.busy&&!this.lens.active
   this.hud.frame(panel?0:dt,s,!panel&&w.mode!=='fall',canLook,w.mode!=='free')
   this.idle-=dt
   const render=!film&&(!panel||this.scenes.liveView||this.idle<=0&&w.mode==='talk')
@@ -300,6 +310,7 @@ export class Game implements Host {
    if(!panel)w.adapt(actual)
    w.render(dt,this.saying!==undefined&&voices[this.saying][0]==='A visita')
   }
+  if(this.lens.active)this.lens.update()
   if(canLook){
    const f=w.select(),t=targetId(s)
    this.hud.aim(f?label(s,f,t):'',f?.id===t)

@@ -6,7 +6,7 @@ import {icon,el,small,arrow,rule,moth} from './icon'
 const choices=(a:string[][])=>`<nav class="choices" aria-label="Menu">${a.map(([id,title],i)=>`<button type="button" class="choice${i===0?' chosen':''}" data-action="${id}"><i></i><span>${title}</span><i></i></button>`).join('')}</nav>`
 const brand=`<h1 class="brand"><span>Casa</span><span>Errada</span></h1>`
 const controls=[
- ['W A S D','Caminhar'],['Mouse','Olhar ao redor'],['E / Clique','Interagir ou avançar a fala'],['Shift','Andar depressa'],['C','Abaixar-se'],['F','Lanterna'],['J / Tab','Caderno e pistas'],['M','Planta da casa'],['Espaço','Avançar ou segurar'],['Esc / P','Pausa ou voltar']
+ ['W A S D','Caminhar'],['Mouse','Olhar ao redor'],['E / Clique','Interagir ou avançar a fala'],['Shift','Andar depressa'],['C','Abaixar-se'],['F','Lanterna'],['V','Câmera instantânea'],['J / Tab','Caderno e pistas'],['M','Planta da casa'],['Espaço','Avançar ou segurar'],['Esc / P','Pausa ou voltar']
 ]
 export const controlsPage=()=>`<h2>Como jogar</h2><div class="keys">${controls.map(([key,action])=>`<div><kbd>${key}</kbd><span>${action}</span></div>`).join('')}</div>
  <p class="smallprint">Aproxime-se de um objeto e aponte o centro da tela para ele. Se o mouse estiver livre, arraste para olhar ou use as setas. No toque, deslize à esquerda para andar e à direita para olhar.</p>

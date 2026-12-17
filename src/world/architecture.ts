@@ -156,7 +156,11 @@ function leaf(spec:Cut,t:number,trim:M) {
   solid(0,t/2,0,w,t-.013,.073)
   use(spec.id!,0,t/2,0,w,t,.156,{kind:front?'story':'door',radius:2.2})
  }
- if(front)shape()
+ if(front){
+  // Exterior stop behind the latch and hinge clearances.
+  box(coffee,0,t/2,-.087,w+.122,t+.074,.041)
+  shape()
+ }
  else moving(spec.id!,s*w*.5,0,0,'hinge',-s*(spec.into??1)*1.627,undefined,shape)
 }
 function wall(width:number,h:number,cuts:Cut[],style:Style){

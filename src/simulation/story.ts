@@ -10,7 +10,7 @@ export type Cue=
  |{kind:'puzzle';key:Puzzle}
  |{kind:'fx';key:Fx}
  |{kind:'wait';secs:number}
- |{kind:'scene';key:'hide'|'fall'|'visitor'|'visitor2'|'visitor3'|'depart'|'plate'|'dark'|'bright'|'finish'|'breathe'|'bulb'|'hand'|'hall'}
+ |{kind:'scene';key:'hide'|'fall'|'visitor'|'visitor2'|'visitor3'|'depart'|'plate'|'dark'|'bright'|'finish'|'breathe'|'bulb'|'compose'|'revisit'|'exposure'}
  |{kind:'state';stage?:Phase;flag?:string;set?:Record<string,number>}
 type Option={text:string;then:Cue[]}
 export type Script=Cue[]
@@ -132,8 +132,12 @@ export function actions(s:State,id:string):Script {
   if(k==='home')return [fx('answer'),move({receiver:1}),wait(.725),say('A Jo está no trabalho. Ligo mais tarde.'),move({receiver:0}),fx('hang')]
   if(k==='encounter'||k==='declare')return actions(s,'visitor')
   return [fx('busy'),say(since(s,'quiet')?'A linha voltou. Ligo pra Jo de manhã.':'Só sinal de ocupado.')]
+ case 'oldCamera':return [fx('rustle'),done('camera'),page('camera'),say('Meu pai fotografava todo mundo que passava pela loja. Às vezes nem tirava a tampa da lente.')]
+ case 'keepsake':
+  return has(s,'clockPrint')?[]:[done('clockPrint'),say('O mostrador ficou bom. Vou separar a foto pra Jo.')]
  case 'clock':
-  if(k==='stopped')return [fx('tick'),say('Oito e dezessete. Eu dei corda na quinta.'),fx('floor'),wait(.619),move({guestDoor:1}),next('wind'),fx('latch'),say('Essa janela de novo…')]
+  if(k==='home'&&has(s,'camera')&&!has(s,'clockPrint'))return [scene('compose')]
+  if(k==='stopped')return [fx('tick'),say('Oito e dezessete. Eu dei corda na quinta.'),scene('revisit'),fx('floor'),wait(.619),move({guestDoor:1}),next('wind'),fx('latch'),say('Essa janela de novo…')]
   return [say(between(s,'stopped','quiet')?'Ainda marca oito e dezessete.':'Está três minutos adiantado. Sempre esteve.')]
  case 'tv':case 'remote':
   if(k==='signal')return [puzzle('screen'),fx('click'),next('portrait'),say('Era o meu hall. Não tinha nada ali do lado do telefone.')]
@@ -201,6 +205,8 @@ export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:str
   const what=f.kind==='drawer'?'a gaveta':['wardrobe','wardrobeR','myCloset','myClosetR'].includes(id)?'o guarda-roupa':'a porta'
   return (s.motion[id]?'Fechar ':'Abrir ')+what
  }
+ if(id==='oldCamera')return 'Pegar câmera instantânea'
+ if(id==='clock'&&s.stage==='home'&&has(s,'camera')&&!has(s,'clockPrint'))return 'Enquadrar o relógio'
  if(id==='phone'&&s.stage==='callBar')return 'Discar o número do bar'
  if(id==='washer'&&s.stage==='quiet')return 'Retirar a roupa'
  if(id==='meal'&&s.stage==='prepare')return 'Organizar provas'

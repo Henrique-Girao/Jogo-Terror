@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 import {Walk,startPhysics,inside,actual,viewpoint,aim,direction,dist} from '../src/simulation/walk'
 import {grade,type House,type Vec,type Bounds,type Focus,type Room} from '../src/world/plan'
 import {fresh,usable,targetId,has,chores,type State} from '../src/simulation/progress'
-import {act,reduce,type Puzzle,type Script} from '../src/simulation/story'
+import {act,actions,reduce,type Puzzle,type Script} from '../src/simulation/story'
 
 export const schedule=[
- 'mail','bags','fridge','pantryDoor','pantry','sink','guestDoor','sash','bedDoor','hamper','washer','stove','meal',
+ 'mail','officeDoor','oldCamera','clock','bags','fridge','pantryDoor','pantry','sink','guestDoor','sash','bedDoor','hamper','washer','stove','meal',
  'phone','clock','sash','tap','glass','tv','photo','breaker','visitor',
  'album','officeDoor','deskDrawer','negative','officeDoor','labDoor','develop','labDoor','officeDoor','directory','phone',
  'wardrobe','coat','hide','ledger','trunk','tape','stereo','front','officeDoor','index','radio','mail','viewer','meal','visitor',
@@ -113,6 +113,7 @@ export async function playRoute(print=false){
    if(cue.kind==='puzzle')item.puzzles.push(cue.key)
    if(cue.kind==='pick')list.unshift(...cue.options[0].then)
    if(cue.kind==='scene'){
+    if(cue.key==='compose')list.unshift(...actions(s,'keepsake'))
     if(cue.key==='visitor')s.pose.at=[-.963,0,1.039]
     if(cue.key==='visitor2')s.pose.at=[-.44,0,4.99]
     if(cue.key==='visitor3')s.pose.at=[-.963,0,1.57]

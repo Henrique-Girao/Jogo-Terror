@@ -3,6 +3,7 @@ import {floorIndex,roomNames,storeys,locate,type House,type Room} from '../world
 import {papers} from '../simulation/papers'
 import {asset} from '../assets'
 import {icon,pad} from './icon'
+import {contactSheet,inspectPhoto} from './album'
 import {examine} from './inspect'
 import {btn,type Panels} from './panel'
 
@@ -64,7 +65,7 @@ function pockets(s:State){
 function entry(t:Task,i:number,selected:number){
  return btn('task'+i,`<span class="tickbox">${t.done?icon('check'):''}</span><span>${t.goal}</span>`,'entry '+(t.done?'struck':selected===i?'marked':''))
 }
-export async function journal(ui:Panels,page:'tasks'|'clues'|'map'='tasks'){
+export async function journal(ui:Panels,page:'tasks'|'clues'|'map'|'album'='tasks'){
  const p=ui.push('journal')
  const {s,house}=p.game
  const tasks=checklist(s),place=locate(house.rooms,s.pose.at)
@@ -76,14 +77,14 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'='tasks'){
   const task=tasks[selected]
   const packed=pockets(s)
   const pages=s.pages.filter(k=>Object.hasOwn(papers,k)).reverse()
-  const onMap=page!=='clues'
+  const onMap=page==='tasks'||page==='map'
   const dest=house.rooms.find(r=>r.room===task.place)?.floor??1
   const location=storeys[dest]+' · '+roomNames[task.place]
   const book=onMap?
   `<div class="floor-nav">${storeys.map((f,i)=>btn('floor'+i,f,i===floor?'marked':'')).join('')}</div>
   <div class="mapholder">${map(house,s,floor,task.place)}</div>
   <p class="legend"><i></i>${roomNames[place]} · ${storeys[floorIndex(s.pose.at[1])]}</p>`:
-  `<h2>Guardados <small>${pad(pages.length)}</small></h2>
+  page==='album'?contactSheet(s):`<h2>Guardados <small>${pad(pages.length)}</small></h2>
    ${pages.length?pages.map((k,i)=>btn('view'+k,`<span>${pad(pages.length-i)}</span> ${papers[k].tag} ${icon('zoom')}`,'clue')).join(''):'<p>Ainda não guardei nada.</p>'}`
   const target=`<p class="where">${icon('map')} ${location}</p>
     <p class="jot">${task.detail}</p>
@@ -91,7 +92,7 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'='tasks'){
     ${tip?`<p class="jot clue-tip">${task.tip}</p>`:''}`
   const time=householdTime(s)
   p.html(`<div class="journal-header">
-    <nav>${btn('tasks','Tarefas',page==='tasks'?'marked':'')}${btn('map','Planta',page==='map'?'marked':'')}${btn('clues','Pistas',!onMap?'marked':'')}</nav>
+    <nav>${btn('tasks','Tarefas',page==='tasks'?'marked':'')}${btn('map','Planta',page==='map'?'marked':'')}${btn('clues','Pistas',page==='clues'?'marked':'')}${has(s,'camera')?btn('album','Álbum',page==='album'?'marked':''):''}</nav>
     ${btn('close',icon('close')+'<span>Fechar</span>','text-btn',true)}</div>
    <div class="book-open ${page==='tasks'?'left-first':'right-first'}" style="--paper:url('${asset('art/caderno.webp')}')">
     <div class="leaf left">
@@ -109,7 +110,12 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'='tasks'){
  p.press=id=>{
   if(id==='close'){p.game.fx('page');p.finish();return}
   if(id.startsWith('view')){p.game.fx('page');void examine(ui,id.slice(4),false,true);return}
-  if(id==='tasks'||id==='clues'||id==='map'){
+  if(id.startsWith('instant')){
+   const shot=s.album[Number(id.slice(7))]
+   if(shot)void inspectPhoto(ui,shot).then(r=>{if(r==='removed'&&p.live)draw()})
+   return
+  }
+  if(id==='tasks'||id==='clues'||id==='map'||id==='album'){
    page=id
    if(id==='map')floor=floorIndex(s.pose.at[1])
   }else if(id==='tip')tip=!tip
@@ -124,6 +130,7 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'='tasks'){
   if(e.repeat)return false
   if(e.code==='KeyJ'||e.code==='KeyM'&&page==='map'){p.press('close');return true}
   if(e.code==='KeyM'){p.press('map');return true}
+  if(e.code==='KeyV'&&has(s,'camera')){p.press('album');return true}
   if(e.code==='KeyQ'){p.press('clues');return true}
   if(e.code==='BracketLeft'||e.code==='BracketRight'){page='map';p.press('floor'+((floor+(e.code==='BracketLeft'?3:1))%4));return true}
   return false

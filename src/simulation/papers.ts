@@ -2,9 +2,10 @@ export type Paper = {type:'post'|'type'|'photo'|'receipt'|'news'|'book'|'record'
 export const papers:Record<string,Paper>={
  post:{
   type:'post',tag:'Carta de Jo',title:'Amanhã, sem falta',head:'PORTLAND  /  10 OUT 1996',
-  body:['Henry,','Não vou conseguir passar aí hoje. O carro morreu outra vez. Se a lavanderia entregar meu casaco antes de domingo, faz como a mãe fazia. Deixa no armário de hóspedes.','O livro da loja ficou no quarto dos fundos. Guardei até aquelas fotos que ninguém veio buscar. Pai odiava jogar fora um rosto.','Fecha a janela daquele quarto da frente. O trinco ainda está ruim. E guarda um pouco de sopa pra mim.'],
+  body:['Henry,','Não vou conseguir passar aí hoje. O carro morreu outra vez. Se a lavanderia entregar meu casaco antes de domingo, faz como a mãe fazia. Deixa no armário de hóspedes.','O livro da loja ficou no quarto dos fundos. Guardei até aquelas fotos que ninguém veio buscar. Pai odiava jogar fora um rosto.','O relojoeiro daqui pediu uma foto do relógio da mãe. Pega a câmera do pai e tira uma de frente pra mim? Fecha a janela do quarto. Ainda entra vento.'],
   foot:'Um beijo, Jo',verso:['HENRY MERCER','16 LAUREL LANE','ASHFORD, MAINE','P.S. A bolinha de pelo da foto chama-se Nina. Ela já dorme na cama, como você previu.'],backTitle:'Destinatário'
  },
+ camera:{type:'record',tag:'Câmera instantânea',title:'Fotos de teste',head:'FENWICK   /   CÂMERA Nº 2',body:['Levante ou abaixe a câmera com V ou pelo botão da câmera.','Centralize o assunto no visor. Pressione E ou o botão de ação para fotografar.','O álbum fica no caderno. Guarde até doze cópias.'],foot:'FENWICK FOTO    /    ASHFORD, MAINE'},
  jo:{type:'photo',image:'mats/p7.webp',tag:'Fotografia antiga',title:'Um domingo no cais',head:'PORTLAND, 1982',body:['Eu e Jo.'],verso:['Uma foto em que você não fugiu da câmera. Não se acostume.','Jo, agosto de 82.'],backTitle:'Lápis no verso'},
  recipe:{type:'note',tag:'Receita da mãe',title:'Sopa para dois',head:'FICHÁRIO DE COZINHA  /  14',
   body:['Juntar ao tomate uma lata de leite. Mexer com a colher de pau até perder o cheiro de lata.','Deixar no fogo baixo, na boca da frente à direita. A de trás esquenta depressa demais.','A pimenta só no prato do Henry.'],foot:'Dá pra dois, se ninguém repetir.'},

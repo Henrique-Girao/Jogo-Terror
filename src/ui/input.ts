@@ -1,6 +1,6 @@
 import type {Settings} from '../simulation/save'
 type Touch={id:number,x:number,y:number,dx:number,dy:number,travel:number}
-export type InputKind='use'|'book'|'pause'|'flash'|'map'
+export type InputKind='use'|'book'|'pause'|'flash'|'map'|'lens'
 export class Controller {
  keys=new Set<string>()
  dx=0;dy=0

@@ -1,4 +1,4 @@
-import {current,chapter,chapterLabels,householdTime,type State} from '../simulation/progress'
+import {has,current,chapter,chapterLabels,householdTime,type State} from '../simulation/progress'
 import {roomNames,type Room} from '../world/plan'
 import type {Settings} from '../simulation/save'
 import {el,icon,moth} from './icon'
@@ -34,6 +34,7 @@ export class Hud{
    <div class="keys-touch">
     <button data-input="pause" aria-label="Pausar">${icon('pause')}</button>
     <button data-input="book" aria-label="Caderno">${icon('book')}</button>
+    <button data-input="lens" aria-label="Câmera" hidden>${icon('camera')}</button>
     <button data-input="flash" aria-label="Lanterna">${icon('light')}</button>
     <button data-input="use" aria-label="Usar">${icon('eye')}</button>
    </div>`
@@ -118,6 +119,7 @@ export class Hud{
  }
  frame(dt:number,s:State,visible:boolean,look:boolean,dark=false){
   this.root.hidden=!visible
+  el('[data-input=lens]',this.root).hidden=!has(s,'camera')||s.stage==='danger'
   this.reminder=Math.max(0,this.reminder-dt)
   this.captionTime=Math.max(0,this.captionTime-dt)
   this.noticeTime=Math.max(0,this.noticeTime-dt)

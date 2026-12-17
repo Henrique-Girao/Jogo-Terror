@@ -1,4 +1,6 @@
 const paths={
+ camera:'<path d="M8 6l2-3h4l2 3h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM18 9h1"/><circle cx="12" cy="13" r="4"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
  volume:'<path d="M4 9h3l5-4v14l-5-4H4z M15.5 8.5q3 3.5 0 7 M18 5.5q6 6.5 0 13"/>',
  muted:'<path d="M4 9h3l5-4v14l-5-4H4z M16 10l5 5m0-5-5 5"/>',
  fullscreen:'<path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/>',

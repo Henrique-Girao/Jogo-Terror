@@ -1,0 +1,47 @@
+CASA ERRADA
+Jogo de terror psicológico em primeira pessoa
+Ashford, Maine   •   Outubro de 1996
+
+COMO ENTRAR NA CASA
+
+Extraia o pacote, abra Casa-Errada.html em um navegador recente para
+computador e escolha Novo jogo. Todos os recursos já estão no arquivo.
+É preciso que o navegador tenha suporte a WebGL 2 e aceleração gráfica.
+
+O som é espacial. O uso de fones de ouvido ajuda a identificar a origem
+dos ruídos. O menu Opções permite suavizar clarões e movimento, ajustar
+o campo de visão e a resolução e ativar legendas para sons domésticos.
+
+COMANDOS
+
+W A S D         Caminhar
+Mouse           Olhar em volta
+E ou clique     Interagir ou avançar a fala
+Shift           Apressar o passo
+C               Abaixar
+F               Usar a lanterna
+J / Tab         Abrir o caderno
+M               Ver a planta
+V               Usar a câmera instantânea depois de encontrá-la
+Q / V           Ver pistas ou fotos dentro do caderno
+R / Z           Virar ou ampliar uma pista
+H               Pedir uma dica em uma atividade
+P / Esc         Pausar ou voltar
+
+Se o cursor continuar livre, arraste para olhar. As setas também giram
+a câmera. No toque, deslize do lado esquerdo para andar e do lado
+direito para olhar. Aponte para o objeto e use o botão de ação.
+
+PROGRESSO
+
+O jogo salva neste navegador. Retorne pelo mesmo arquivo e perfil,
+sem alterar o nome nem mover a pasta. A opção Continuar retoma o último
+ponto salvo. Algumas configurações de privacidade podem impedir que
+o navegador mantenha o progresso. Leia o aviso se ele aparecer na tela.
+
+Para rever uma pista, abra o caderno e selecione Pistas. A aba Álbum
+permite guardar cópias JPEG das fotografias tiradas dentro do jogo.
+
+Obra de ficção. Contém tensão, sons súbitos, luzes oscilantes e
+referências a violência e consumo de álcool. Créditos e atribuições
+de software e fontes estão disponíveis no menu principal.

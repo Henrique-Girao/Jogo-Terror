@@ -17,6 +17,9 @@ try{
  await run('tools/route.ts','--import','tsx')
  await run('tools/first-run.mjs')
  await run('tools/campaign.mjs')
+ await run('tools/album-test.mjs')
+ await run('tools/shelter-test.mjs')
+ await run('tools/visibility.mjs')
  if(process.argv.includes('--portable'))await run('tools/offline-test.mjs')
 }finally{
  await server.close()

@@ -24,6 +24,7 @@ export function restore():State|null{
  try{
   const data=backup?structuredClone(backup):JSON.parse(localStorage.getItem(saveKey)||'null')
   if(data?.version===1&&phases.includes(data.stage)&&data.pose?.at?.every(Number.isFinite)&&Array.isArray(data.pages)&&data.motion&&Array.isArray(data.flags)){
+   data.album=Array.isArray(data.album)?data.album.filter((p:{image?:string})=>p?.image?.startsWith('data:image/jpeg;base64,')).slice(0,12):[]
    if(data.stage==='danger'){
     data.pose={at:[4.92,3.1,2.438],yaw:0,pitch:-.219}
     data.areaTime=0

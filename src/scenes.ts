@@ -50,6 +50,9 @@ export class Scenes {
   switch(id){
    case 'visitor':case 'visitor2':case 'visitor3':return this.encounter(id)
    case 'depart':return this.depart()
+   case 'compose':g.lens.toggle();return true
+   case 'exposure':return g.lens.shoot()
+   case 'revisit':return g.lens.compare()
    case 'plate':{
     w.lamp=1
     const ok=await g.wait(.86)
@@ -145,7 +148,7 @@ export class Scenes {
   w.mode='hidden'
   if(!await this.blink(()=>{
    const eye:Vec=[4.886,4.464,1.289]
-   w.camera={eye,...aim(eye,[4.349,4.718,3.597]),fov:64}
+   w.camera={eye,...aim(eye,[4.18,4.99,3.597]),fov:64}
    w.actor={at:[2.48,3.1,4.868],yaw:2.62,gait:1,light:.17,tilt:.36}
    w.dark=.04
    g.fx('creak')

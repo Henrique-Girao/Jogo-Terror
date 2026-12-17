@@ -10,11 +10,11 @@ Um homem abandonou um paletó no Blue Heron. O bar fica na outra ponta de Ashfor
 
 | Núcleo | Ação e informação |
 | :--- | :--- |
-| Antes da chuva | Correspondência de Jo. Compras, roupa, janela do quarto de hóspedes, louça. A lâmpada fica para depois. Sopa e jornal na sala de jantar. O rádio fala da ponte. |
-| Linha cruzada | Telefone mudo, relógio parado às 20h17. A mesma janela aberta. O televisor mostra o hall. Um retrato sobre o aparador. Quadro de força no porão. Primeira conversa na escada. |
+| Antes da chuva | Correspondência de Jo. Câmera instantânea do pai no escritório. Retrato do relógio para o relojoeiro, compras, roupa, janela do quarto de hóspedes e louça. A lâmpada fica para depois. Sopa e jornal na sala de jantar. O rádio fala da ponte. |
+| Linha cruzada | Telefone mudo, relógio parado às 20h17. A hora na margem da foto de Henry mudou. A mesma janela aberta. Água fria, espelho embaçado. Os números no vidro indicam como sintonizar a televisão, que mostra o hall. Um retrato sobre o aparador. Quadro de força no porão. Primeira conversa no hall. |
 | O avesso | No verso do retrato há um número de serviço. O arquivo no quarto dos fundos e a gaveta do escritório levam ao negativo. Sob a luz vermelha, recuperar a parte cortada do retrato. Um letreiro, um bilhar, um segundo copo. |
 | Achados e perdidos | Identificar o estabelecimento na lista telefônica. Discar. A voz diz que mandou o paletó de volta. No guarda-roupa de hóspedes, o canhoto e as iniciais de uma lavanderia. Alguém no corredor. Abrigar-se. |
-| A última mesa | O canhoto leva ao baú no sótão. O código é uma ordem de bolas de bilhar, anotada em cores. A fita no baú devolve o som do bar à sala. A outra face dá um nome e uma frequência. Uma segunda conversa. |
+| A última mesa | O canhoto leva ao baú no sótão. O código é uma ordem de bolas de bilhar, anotada em cores. A fita no baú devolve o som do bar à sala. A outra face dá um nome e os dois últimos algarismos de um telefone. Uma segunda conversa. |
 | Do outro lado da ponte | Arquivo de endereços, rádio e identificação do trajeto. Chega um último envelope. Pelo visor de negativos, ler o número correto. Separar o nome, o logradouro e o número e apresentar a conclusão à visita. |
 | Depois da chuva | A resposta é “Eu nunca me engano.” A casa volta a funcionar. Terminar a roupa, guardar a louça. Na despensa, buscar a lâmpada. Tirar a pequena escada da oficina. Ao alcançar o soquete, a queda. |
 

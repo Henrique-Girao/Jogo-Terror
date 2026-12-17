@@ -166,7 +166,8 @@ export class HouseRuntime{
   const s=this.state,time=householdTime(s)
   for(const [id,{object,def}] of this.v.moving){
    if(def.type==='clock'){
-    object.rotation.z=id==='clockHour'?-(time.h+time.m/60)*Math.PI/6:id==='clockMin'?-time.m*clockRate:
+    // This clock faces +X on the west wall. The hands turn in its YZ plane.
+    object.rotation.x=id==='clockHour'?-(time.h+time.m/60)*Math.PI/6:id==='clockMin'?-time.m*clockRate:
      between(s,'stopped','quiet')?.095:Math.sin(this.time*Math.PI)*.15
     continue
    }
@@ -194,7 +195,7 @@ export class HouseRuntime{
   u.uBright.value=this.cfg.bright*.01
   u.uBlue.value=this.mode==='talk'?.63:blue?.31+this.blue*.42:between(s,'stopped','blackout')?.127:0
   u.uDarkroom.value=this.red
-  u.uFlash.value=this.flash
+  u.uFlash.value=this.flash+(danger&&this.mode==='free'?.116:0)
   u.uMist.value=normal(s)?0:blue?.56:.23
   u.uSignal.value=s.stage==='signal'||(normal(s)&&s.motion.television)?1:0
   for(const [room,m] of this.v.mat.rooms){

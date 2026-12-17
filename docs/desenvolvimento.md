@@ -1,0 +1,63 @@
+# Desenvolvimento de Casa Errada
+
+O jogo roda no navegador e usa um único contexto WebGL 2. A construção de modelos, a iluminação indireta e a síntese de áudio são etapas de produção. Um clone limpo com as dependências do npm basta para executar, testar e compilar a versão jogável.
+
+## Organização
+
+| Diretório | Responsabilidade |
+| --- | --- |
+| `src/world` | Planta em metros, construção dos cômodos, mobília, materiais, volumes de colisão e pontos de interação |
+| `src/render` | Câmera, leitura de GLB, animação, materiais, iluminação dinâmica e visibilidade de cada cômodo |
+| `src/simulation` | Controles de colisão com Rapier, atividades, falas, acervo de documentos, progresso e áudio espacial |
+| `src/ui` | Caderno, planta, itens físicos, aparelhos, opções, mira e controles de toque |
+| `src/game.ts`, `src/scenes.ts`, `src/instant.ts`, `src/film.ts` | Loop do jogo, ações programadas, fotografia dentro da casa e montagem dos fotogramas |
+| `public` | Recursos prontos para o cliente. O Vite copia o diretório para a distribuição |
+| `tools` | Compilação de geometria, cálculo de luz, gravações e testes de navegador |
+
+O estado salvo inclui fase, posição, orientação, tarefas concluídas, portas, objetos móveis, itens examinados e fotos. As chaves de preferência e campanha são independentes. O navegador mantém o estado no dispositivo. Não existe servidor para receber as fotos ou o progresso.
+
+O estado persistente muda nas ações concluídas. Uma leitura que ainda está aberta ou uma atividade interrompida pode ser retomada pelo objeto de origem. O esconderijo tem uma posição de retorno segura. Uma interrupção durante a montagem final volta ao instante anterior à troca da lâmpada.
+
+## Verificações locais
+
+```sh
+npm ci
+npm run build
+npm test
+npm run test:game -- --portable
+```
+
+O teste de percurso em `tools/route.ts` calcula caminhos no espaço de colisão, atravessa cada trecho com o controlador de Rapier e testa a linha de visão do objeto. O teste de navegador em `tools/campaign.mjs` usa os pontos validados para posicionar o jogador. A interação, as escolhas, as atividades, os diálogos e as transições ocorrem no próprio jogo. É um percurso automatizado que avança falas. Seu tempo de execução não mede a duração da campanha.
+
+Com `npm run dev` na porta 3000 é possível rodar verificações separadas.
+
+```sh
+node --import tsx tools/route.ts
+node tools/check-puzzles.mjs
+node tools/album-test.mjs
+node tools/visibility.mjs
+node tools/benchmark.mjs
+```
+
+A prova de visibilidade compara uma imagem de identificação dos cômodos com outra sem descarte de geometria. Examina as escadas de pé e agachado e inclui as posições da campanha. O relatório fica em `.cache/visibility.json`. Passe `--show` para inspecionar frestas com o fundo destacado em rosa. Os testes de interface gravam capturas em `artifacts`. O navegador de testes usa SwiftShader para permitir execução sem GPU no servidor. Os arquivos `local-ui.html` e `local-scene.html` são páginas de inspeção do servidor de desenvolvimento e ficam fora da compilação.
+
+`tools/offline-test.mjs` fornece os bytes de `dist/Casa-Errada.html` diretamente ao navegador por meio de uma resposta local simulada. Qualquer requisição extra é bloqueada e registrada. Isso verifica a autonomia do arquivo sem pressupor uma política específica para URLs locais.
+
+## Atualizar os recursos
+
+**Cenário.** Após alterar a geometria em `src/world`, execute `npm run bake`. A etapa usa Linux, g++ com C++17 e OpenMP, Embree 4 com cabeçalhos disponíveis e a biblioteca `libembree4.so.4`. O código gera `public/house/casa.glb`, `planta.json` e `luz.webp`. O primeiro canal de iluminação armazena a contribuição das luminárias, o segundo armazena a luz natural e o terceiro representa a visibilidade local. O material de cada cômodo combina os canais na execução. Uma compilação de estudo com `npm run bake -- --quick` reduz as amostras. Rode o comando normal novamente antes de distribuir.
+
+**Reflexos.** `node tools/reflections.mjs` captura vistas da casa a partir da posição dos espelhos. Rode com o servidor de desenvolvimento ativo se modificar os cômodos refletidos. A imagem no vidro usa a direção refletida do olhar. Objetos móveis não são recalculados nesses reflexos.
+
+**Efeitos e trilha.** `python3 tools/foley.py` sintetiza os efeitos e ambientes. Requer NumPy, SciPy e FFmpeg com o codificador libmp3lame. Os MP3 originais do projeto estão em `public/audio`.
+
+**Voz.** O modelo de voz não é necessário para jogar. Para produzir falas novas, prepare uma instalação local de Piper TTS 1.9.2, NumPy, SciPy e FFmpeg. Coloque o modelo [Faber medium](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium) e sua configuração em `.cache/pt_BR-faber-medium.onnx` e `.cache/pt_BR-faber-medium.onnx.json`. Edite as legendas em `src/simulation/voices.ts` e rode os comandos abaixo.
+
+```sh
+node --import tsx --input-type=module -e "import {voices} from './src/simulation/voices.ts'; console.log(JSON.stringify(voices))" > .cache/lines.json
+OPENBLAS_NUM_THREADS=1 python3 tools/speech.py
+```
+
+Para renderizar apenas algumas falas, passe os respectivos identificadores ao script. O processamento muda a reverberação, a faixa de frequência e o caráter da gravação conforme a origem da voz.
+
+**Distribuição.** `npm run notices` atualiza os avisos incorporados ao menu de créditos. `npm run build` verifica os tipos, gera a versão HTTP e reúne JavaScript, fontes, imagens, áudio e geometria no HTML portátil. A compilação não requer um serviço externo.

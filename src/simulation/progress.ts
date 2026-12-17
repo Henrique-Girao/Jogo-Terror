@@ -5,13 +5,16 @@ export const phases=[
  'files','tune','letter','overlay','prepare','declare','quiet','tidy','supplies','height','fall','end'
 ] as const
 export type Phase=typeof phases[number]
+export interface Snapshot {
+ image:string; room:Room; stamp:string; tag:'clock'|'empty'|'room'
+}
 export interface State {
  version:1; stage:Phase; pose:ReturnType<typeof defaultPose>; elapsed:number; areaTime:number
- flags:string[]; pages:string[]; motion:Record<string,number>; off:string[]
+ flags:string[]; pages:string[]; album:Snapshot[]; motion:Record<string,number>; off:string[]
  visited:Room[]; flash:boolean; stations:number; deaths:number; date:number; seen:string[]
 }
 export const fresh=():State=>({
- version:1,stage:'home',pose:defaultPose(),elapsed:0,areaTime:0,flags:[],pages:[],motion:{sash:1},
+ version:1,stage:'home',pose:defaultPose(),elapsed:0,areaTime:0,flags:[],pages:[],album:[],motion:{sash:1},
  off:[],visited:['hall'],flash:false,stations:0,deaths:0,date:Date.now(),seen:[]
 })
 export const has=(s:State,id:string)=>s.flags.includes(id)
@@ -21,13 +24,13 @@ export function phase(s:State){return phases.indexOf(s.stage)}
 export function since(s:State,p:Phase){return phase(s)>=phases.indexOf(p)}
 export function until(s:State,p:Phase){return !since(s,p)}
 export function between(s:State,a:Phase,b:Phase){return since(s,a)&&until(s,b)}
-export const chores=['mail','fridge','pantry','dishes','sash','washed'] as const
+export const chores=['mail','fridge','pantry','dishes','sash','washed','clockPrint'] as const
 export const normal=(s:State)=>until(s,'ring')||since(s,'quiet')
 export const chapterLabels=['Antes da chuva','Linha cruzada','O avesso da foto','Achados e perdidos','A última mesa','Do outro lado da ponte','Depois da chuva']
 export const chapterStarts:Phase[]=['home','ring','archive','lookup','attic','files','quiet']
 export function chapter(s:State){let k=chapterStarts.length-1;while(k>0&&until(s,chapterStarts[k]))k--;return k}
 export function householdTime(s:State){
- const start=16*60+40+chores.filter(k=>has(s,k)).length*22
+ const start=16*60+40+chores.filter(k=>has(s,k)).length*20
  const mins=s.stage==='home'?start:({cook:1160,meal:1180,quiet:1281,tidy:1288,supplies:1302,height:1309,fall:1310,end:1310} as Partial<Record<Phase,number>>)[s.stage]??1217
  return {h:Math.floor(mins/60),m:mins%60,label:String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')}
 }
@@ -63,6 +66,9 @@ function task(id:string,place:Room,goal:string,detail:string,tip:string,done=fal
 export function checklist(s:State):Task[]{
  if(s.stage==='home')return [
   task('mail','hall','Recolher a correspondência','Ouvi o carteiro enquanto guardava o carro.','Olhe para baixo, junto à porta de entrada. As cartas caíram no capacho.',has(s,'mail')),
+  ...(has(s,'mail')||has(s,'camera')?[has(s,'camera')
+   ?task('clock','hall','Fotografar o relógio para Jo','O relojoeiro de Portland pediu uma foto do mostrador.','Vá até o relógio do hall, perto do telefone. Deixe um pouco de espaço, mire no mostrador e levante a câmera com V ou a ação de interagir. Quando ele estiver no centro, use a ação de novo.',has(s,'clockPrint'))
+   :task('oldCamera','study','Buscar a câmera do pai','Jo quer uma foto do relógio para mostrar ao relojoeiro. A câmera instantânea ficou no escritório.','Abra a porta ao lado da entrada, em frente à sala de estar. A câmera está sobre uma mesinha no canto mais distante, junto à janela.')]:[]),
   ...(!has(s,'bags')?[task('bags','kitchen','Separar as compras','Deixei as sacolas no balcão da cozinha.','Entre pela sala de estar e passe pelo arco ao lado da televisão. As sacolas estão na ilha.')]:[
    task('fridge','kitchen','Guardar o leite','Leite e manteiga vão na geladeira.','A geladeira fica no canto, ao lado da pia.',has(s,'fridge')),
    task('pantry','pantry','Guardar as compras secas','Ainda tenho que guardar o café e a farinha.','Abra a porta clara ao lado da pia e olhe para a prateleira do meio.',has(s,'pantry'))

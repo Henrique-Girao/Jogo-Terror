@@ -17,7 +17,7 @@ if(process.env.TRACE) {
 const encounterShots=new Set()
 const snap=async name=>{if(!encounterShots.has(name)){encounterShots.add(name);await shot(name)}}
 const status=()=>p.evaluate(()=>({
- stage:g.s.stage,playing:g.playing,busy:g.busy,voice:g.saying,pose:g.s.pose,look:g.world.target?.id,
+ stage:g.s.stage,lens:g.lens.active,playing:g.playing,busy:g.busy,voice:g.saying,pose:g.s.pose,look:g.world.target?.id,
  panel:g.ui.top?.name,mode:g.world.mode,active:g.active,paused:g.paused,elapsed:g.s.elapsed,
  objective:document.querySelector('.hint-goal')?.innerText,comment:document.querySelector('#subtitle')?.innerText,
  key:g.ui.top?.body.querySelector('.physical')?.className,ended:!!document.querySelector('.ending')
@@ -29,6 +29,11 @@ async function runStage(){
   const m=state.panel
   if(state.paused){await p.keyboard.press('p');continue}
   if(state.ended)return
+  if(state.lens&&!state.busy){
+   await snap('camera-frame')
+   await p.keyboard.press('e')
+   continue
+  }
   if(!state.busy&&!m)return
   if(m?.startsWith('device puzzle-')){
    const id=m.slice('device puzzle-'.length)
@@ -36,7 +41,11 @@ async function runStage(){
    await solve(p,id)
    continue
   }
-  if(m==='inspect'){
+  if(m==='snapshot'){
+   await p.waitForTimeout(1360)
+   await snap('camera-'+state.stage)
+   await p.keyboard.press('e')
+  }else if(m==='inspect'){
    if(/item-photo|item-print|item-case/.test(state.key))await snap('read-'+state.stage)
    await p.keyboard.press('e')
   }else if(m==='decision'){
@@ -101,7 +110,7 @@ try{
   await p.keyboard.press('e')
   await p.waitForTimeout(90)
   await runStage()
-  if(n===12){
+  if(id==='meal'&&stage==='meal'){
    await p.keyboard.press('p')
    await p.locator('[data-action=leave]').click()
    await p.locator('[data-action=return]').click()

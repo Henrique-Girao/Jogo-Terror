@@ -38,8 +38,8 @@ test('A rota da porta à escada atravessa todos os capítulos com colisão e mir
  assert.ok(has(s,'storedDishes')&&has(s,'hung')&&has(s,'bulb')&&has(s,'steps'))
 })
 
-test('As seis tarefas podem ser concluídas em qualquer ordem',()=>{
- const tasks=[['mail'],['bags','fridge'],['bags','pantry'],['sink'],['sash'],['hamper','washer']]
+test('As sete tarefas podem ser concluídas em qualquer ordem',()=>{
+ const tasks=[['mail'],['bags','fridge'],['bags','pantry'],['sink'],['sash'],['hamper','washer'],['oldCamera','clock']]
  let orders=0
  function permute(s:State,left:number[]){
   if(left.length===0){
@@ -55,14 +55,15 @@ test('As seis tarefas podem ser concluídas em qualquer ordem',()=>{
    for(const id of tasks[i]){
     if(id==='bags'&&has(copy,'bags'))continue
     const available=checklist(copy).find(t=>t.id===id&&!t.done)
-    assert.ok(available,id)
-    complete(copy,actions(copy,id))
+    if(id!=='oldCamera'||has(copy,'mail'))assert.ok(available,id)
+    const seq=complete(copy,actions(copy,id))
+    if(seq.some(q=>q.kind==='scene'&&q.key==='compose'))complete(copy,actions(copy,'keepsake'))
    }
    permute(copy,left.filter(n=>i!==n))
   }
  }
  permute(fresh(),tasks.map((_,i)=>i))
- assert.equal(orders,720)
+ assert.equal(orders,5040)
 })
 test('Uma visita antecipada preserva itens e interações fora da ordem sugerida',()=>{
  const s=fresh()
