@@ -18,7 +18,7 @@ export class Scenes {
  private stormTimer=0
  private nextStorm=36
  private nextNoise=19
- private glimpse=0
+ private glimpse?:{key:'man'|'windowFigure',watched:number,away:number}
  private fright=0
  private stalk=0
  private fadeLight=0
@@ -31,7 +31,8 @@ export class Scenes {
  get cinema(){return el('#cinema')}
  reset(){
   this.liveView=false
-  this.fright=this.stalk=this.glimpse=this.stormTimer=this.fadeLight=0
+  this.fright=this.stalk=this.stormTimer=this.fadeLight=0
+  this.glimpse=undefined
   this.nextStorm=26;this.nextNoise=25;this.runningOut=false
   this.cinema.hidden=true;this.cinema.replaceChildren()
   if(this.s.stage==='danger')this.armDanger()
@@ -146,7 +147,8 @@ export class Scenes {
  private clearEvents(){
   this.w.storm=this.w.shake=this.w.edge=this.w.blue=this.w.red=0
   this.w.actor=undefined;this.w.dark=0
-  this.fright=this.glimpse=this.stormTimer=this.fadeLight=0
+  this.fright=this.stormTimer=this.fadeLight=0
+  this.glimpse=undefined
   this.g.hud.shade(0)
  }
  calm(){
@@ -279,6 +281,56 @@ export class Scenes {
   return true
  }
 
+ /** The first apparition waits beyond a blind turn. Upstairs the figure
+  * stays at the glass until the player looks away, approaches or takes a photo. */
+ private sightings(dt:number){
+  const w=this.w,s=this.s
+  const eye=w.eye,feet=s.pose.at
+  const cellar=s.stage==='lookup'&&w.room==='cellar'&&feet[1]<-2.65
+  const landing=s.stage==='overlay'&&w.room==='landing'&&feet[1]>1.91&&feet[1]<3.27
+  const key=cellar?'man':landing?'windowFigure':undefined
+  if(this.glimpse&&this.glimpse.key!==key)this.dismiss(false)
+  if(!key)return
+  if(!this.glimpse){
+   if(s.seen.includes(key))return
+   this.glimpse={key,watched:0,away:0}
+   w.actor=cellar?
+    {at:[-.694,-2.85,4.133],yaw:-2.18,gait:0,tilt:.72,light:.265}:
+    {at:[.305,3.1,-5.31],yaw:2.49,gait:0,tilt:.11,light:.29}
+   this.g.sound.emit(cellar?'breathe':'floor',cellar?.55:.45,w.actor.at,.77)
+   this.g.hud.caption(cellar?'Uma respiração perto da escada':'O assoalho range junto à janela')
+  }
+  const look=this.glimpse,figure=w.actor!
+  const [x,y,z]=figure.at
+  const spotted=w.sees([x,y+1.62,z])
+  if(spotted){
+   look.away=0
+   look.watched+=dt
+   if(look.watched>=.18&&!s.seen.includes(key))s.seen.push(key)
+  }else if(look.watched>0)look.away+=dt
+
+  const attention=ease(clamp((look.watched-.39)/(cellar?1.54:2.25),0,1))
+  const yaw=Math.atan2(eye[0]-x,eye[2]-z)-figure.yaw
+  const turn=Math.atan2(Math.sin(yaw),Math.cos(yaw))
+  figure.turn=clamp(turn,-1.36,1.36)*attention
+  figure.tilt=cellar?.72-.58*attention:.11+.431*attention
+  if(dist(figure.at,feet)<1.57||cellar&&look.watched>3.9||look.away>.36&&look.watched>.18){
+   if(!s.seen.includes(key))s.seen.push(key)
+   this.dismiss(spotted)
+  }
+ }
+ dismiss(flicker:boolean){
+  const look=this.glimpse
+  if(!look)return
+  if((flicker||look.watched>0)&&!this.s.seen.includes(look.key))this.s.seen.push(look.key)
+  if(flicker){
+   this.fadeLight=.52
+   this.g.sound.emit('snap',.29,this.w.actor?.at,.84)
+  }
+  this.w.actor=undefined
+  this.glimpse=undefined
+ }
+
  explore(dt:number){
   const s=this.s,w=this.w,g=this.g
   const {at}=s.pose
@@ -310,13 +362,7 @@ export class Scenes {
    w.dark=clamp(this.fadeLight*3,0,.86)*(g.cfg.safe?.43:.95)
    w.shake=.09*w.dark
   }
-  if(this.glimpse>0){
-   this.glimpse-=dt
-   if(this.glimpse<=0){
-    w.actor=undefined;this.fadeLight=.51
-    g.sound.emit('snap',.22)
-   }
-  }
+  this.sightings(dt)
   if(this.stormTimer>0){
    this.stormTimer-=dt
    w.storm=Math.max(0,Math.sin(this.stormTimer*4.9))**2*.95
@@ -362,11 +408,6 @@ export class Scenes {
   once('negative',s.stage==='expose'&&w.room==='darkroom',()=>{
    this.fadeLight=.73;g.fx('reverse');s.motion.labDoor=0
    g.hud.caption('O trinco do laboratório')
-  })
-  once('man',s.stage==='lookup'&&at[1]<-2.72&&w.room==='cellar',()=>{
-   this.glimpse=2.6
-   w.actor={at:[-.62,-2.85,3.57],yaw:Math.PI,gait:0,tilt:.87,light:.23}
-   g.sound.emit('breathe',.5,w.actor.at,.8)
   })
   once('coat',s.stage==='coat'&&at[1]>1.64,()=>{
    s.motion.guestDoor=1;g.sound.emit('water',.29,[4.96,4.61,1.09]);g.hud.caption('Pingos no assoalho')

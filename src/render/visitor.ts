@@ -204,7 +204,7 @@ export class Visitor{
  place(at:Vec,yaw:number){
   this.root.visible=true;this.root.position.fromArray(at);this.root.rotation.y=yaw
  }
- update(dt:number,voice:number,move:number,light:number,tilt:number){
+ update(dt:number,voice:number,move:number,light:number,tilt:number,turn=0){
   if(!this.root.visible)return
   this.time+=dt
   const t=this.time,w=t*3.13,gait=Math.sin(w)*move
@@ -218,7 +218,7 @@ export class Visitor{
   this.edge.target.position.copy(this.key.target.position)
   this.body.rotation.set(.063+.002*Math.sin(t*2),.013*Math.sin(t*.49)-.052*gait,.009*Math.sin(t*.8))
   this.body.position.y=1.01+Math.sin(t*1.512)*.003+Math.cos(w*2)*.011*move
-  this.skull.rotation.set(.116+tilt*.267+.013*Math.sin(t*.512)-.011*voice,.043*Math.sin(t*.498),-.042-tilt*.217)
+  this.skull.rotation.set(.116+tilt*.267+.013*Math.sin(t*.512)-.011*voice,turn+.043*Math.sin(t*.498),-.042-tilt*.217)
   if(this.mouth?.morphTargetInfluences)this.mouth.morphTargetInfluences[0]=voice*.895
   for(let i=0;i<2;i++){
    const s=i?1:-1

@@ -22,6 +22,7 @@ try{
  await run('tools/campaign.mjs')
  await run('tools/album-test.mjs')
  await run('tools/side-stories.mjs')
+ await run('tools/sightings.mjs')
  await run('tools/voice-test.mjs')
  await run('tools/lighting-test.mjs')
  await run('tools/transfer-test.mjs')

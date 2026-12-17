@@ -132,6 +132,7 @@ export class InstantCamera {
    return false
   }
   const {image,empty,restored}=this.expose()
+  if(empty)g.scenes.dismiss(false)
   this.close()
   g.fx('snap')
   const shot:Snapshot={image,room:g.world.room,stamp:householdTime(s).label,tag:clock?'clock':empty?'empty':'room'}

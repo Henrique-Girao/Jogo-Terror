@@ -26,7 +26,7 @@ export class HouseRuntime{
  moving:Motion={}
  camera?:Frame
  mode:'free'|'talk'|'hidden'|'fade'|'fall'='free'
- actor?:{at:Vec;yaw:number;gait:number;light:number;tilt:number}
+ actor?:{at:Vec;yaw:number;gait:number;light:number;tilt:number;turn?:number}
  get eye(){return viewpoint(this.state.pose.at,this.height+this.headBob)}
  room:Room='hall'
  target?:Focus
@@ -120,6 +120,22 @@ export class HouseRuntime{
   this.focusId=targetId(this.state)
   this.target=this.walk.select(this.eye,direction(pose.yaw,pose.pitch),this.moving,this.isUsable,this.focusId)
   return this.target
+ }
+ /** Evaluate a sighting from the player's eye, including moving obstacles.
+  * Use the current pose, since the render camera is updated after the script. */
+ sees(point:Vec,margin=.91){
+  const eye=this.eye
+  const l=dist(point,eye)
+  if(l<.02)return false
+  const {yaw,pitch}=this.state.pose
+  const d:Vec=[(point[0]-eye[0])/l,(point[1]-eye[1])/l,(point[2]-eye[2])/l]
+  const forward=-d[0]*Math.sin(yaw)-d[2]*Math.cos(yaw)
+  const depth=forward*Math.cos(pitch)+d[1]*Math.sin(pitch)
+  const y=d[1]*Math.cos(pitch)-forward*Math.sin(pitch)
+  const x=d[0]*Math.cos(yaw)-d[2]*Math.sin(yaw)
+  const c=this.v.camera
+  const half=margin*depth*Math.tan(c.fov*Math.PI/360)
+  return Math.abs(y)<half&&Math.abs(x)<half*c.aspect&&this.walk.visible(eye,d,l,this.moving)
  }
  hint(hud:Hud){
   hud.pin()
@@ -250,7 +266,7 @@ export class HouseRuntime{
   const actor=this.actor
   if(actor){
    this.visitor.place(actor.at,actor.yaw)
-   this.visitor.update(dt,voice,actor.gait,actor.light,actor.tilt)
+   this.visitor.update(dt,voice,actor.gait,actor.light,actor.tilt,actor.turn)
   }else if(guestReady(s)&&this.mode==='free'){
    const yaw=Math.atan2(s.pose.at[0]-arrival[0],s.pose.at[2]-arrival[2])
    this.visitor.place(arrival,yaw)
