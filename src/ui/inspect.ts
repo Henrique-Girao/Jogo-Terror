@@ -1,3 +1,4 @@
+import {dragToRead,readingKey} from './reading'
 import { asset } from '../assets'
 import { papers } from '../simulation/papers'
 import { icon } from './icon'
@@ -34,31 +35,41 @@ export async function examine(ui:Panels,key:string,mustFlip=false,archive=false)
  const p=ui.push('inspect')
  const doc=papers[key]
  let back=false,read=false,zoom=false
+ const clip=new ResizeObserver(refresh)
+ function refresh(){
+  if(!p.live)return
+  const tray=p.find('.tray')
+  const more=p.find('.physical').getBoundingClientRect().bottom>tray.getBoundingClientRect().bottom+3
+  p.find('.read-next').hidden=!more
+  tray.classList.toggle('continues',more)
+ }
+ p.cleanup=()=>clip.disconnect()
  function draw(){
+  clip.disconnect()
   const required=mustFlip&&!read
   p.html(`<div class="sheet-heading"><div>${doc.tag}</div></div>
-   <div class="tray ${zoom?'enlarged':''}"><div class="item-wrap">${paperContent(key,back)}</div></div>
+   <div class="document-view">
+    <div class="tray ${zoom?'enlarged':''}" role="region" aria-label="${doc.tag}"><div class="item-wrap">${paperContent(key,back)}</div></div>
+    <button type="button" data-do="scroll" class="read-next" aria-label="Ler mais abaixo" hidden><span>Ler mais</span> ${icon('back')}</button>
+   </div>
    <div class="sheet-tools">
     ${doc.verso?btn('flip',icon('flip')+(back?'Frente':'Virar')+' <kbd>R</kbd>','text-btn '+(required?'important':''),required):''}
     ${btn('zoom',icon('zoom')+(zoom?'Reduzir':'Ampliar')+' <kbd>Z</kbd>','text-btn')}
     ${!required?textBtn('take',archive?'Voltar':'Guardar','E',true):''}
    </div>`)
-  if(!zoom)return
   const tray=p.find('.tray')
-  let x=0,y=0
-  tray.scrollLeft=(tray.scrollWidth-tray.offsetWidth)/2
-  tray.onpointerdown=e=>{
-   if(e.pointerType==='touch')return
-   tray.setPointerCapture(e.pointerId)
-   x=e.clientX;y=e.clientY
-  }
-  tray.onpointermove=e=>{
-   if(!tray.hasPointerCapture(e.pointerId))return
-   tray.scrollBy(x-e.clientX,y-e.clientY);x=e.clientX;y=e.clientY
-  }
+  clip.observe(tray)
+  clip.observe(p.find('.item-wrap'))
+  tray.onscroll=refresh
+  refresh()
+  if(zoom)dragToRead(tray,!!doc.image&&!back)
  }
  p.press=action=>{
-  if(action==='flip'&&doc.verso){
+  if(action==='scroll'){
+   const tray=p.find('.tray')
+   tray.scrollBy(0,Math.max(tray.clientHeight*.82,tray.clientHeight-56))
+   refresh()
+  }else if(action==='flip'&&doc.verso){
    back=!back;read=true;zoom=false
    p.game.fx('page');draw()
   }else if(action==='zoom'){zoom=!zoom;draw()}
@@ -69,14 +80,11 @@ export async function examine(ui:Panels,key:string,mustFlip=false,archive=false)
  }
  p.escape=()=>p.press(zoom?'zoom':'take')
  p.key=e=>{
+  if(readingKey(p.find('.tray'),e.code))return true
   if(e.repeat)return false
   if(e.code==='KeyR'){p.press('flip');return true}
   if(e.code==='KeyZ'){p.press('zoom');return true}
   if(e.code==='KeyE'){p.press('take');return true}
-  if(zoom&&e.code.startsWith('Arrow')){
-   const d=e.code.slice(5)
-   p.find('.tray').scrollBy(d==='Left'?-90:d==='Right'?90:0,d==='Up'?-90:d==='Down'?90:0);return true
-  }
   return false
  }
  draw()

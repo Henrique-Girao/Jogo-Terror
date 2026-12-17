@@ -25,6 +25,7 @@ M               Ver a planta
 V               Usar a câmera instantânea depois de encontrá-la
 Q / V           Ver pistas ou fotos dentro do caderno
 R / Z           Virar ou ampliar uma pista
+Setas           Rolar a página ou mover uma ampliação
 H               Pedir uma dica em uma atividade
 P / Esc         Pausar ou voltar
 

@@ -143,3 +143,22 @@
  .floor-nav{gap:.5em;font-size:.86em}
 }
 
+
+/* Paper remains legible on low displays. The reading cue stays outside
+   the scrolling document and disappears when its last line is visible. */
+.document-view{position:relative;display:flex;min-height:0;flex:1;width:100%}
+.document-view .tray.continues{mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.read-next{position:absolute;bottom:.65em;right:max(1.6vw,env(safe-area-inset-right));gap:.58em;padding:.53em .82em;background:#170f09e8;color:var(--ivory);border:1px solid #e5ce9259;border-radius:.21em;font:500 clamp(15px,1.18vw,21px)/1.2 var(--sans);box-shadow:0 .12em .8em #0b080871}
+.read-next:is(:hover,:focus-visible){border-color:var(--gold);color:var(--gold)}
+.read-next .icon{width:1em;height:1em;transform:rotate(-90deg);color:var(--gold)}
+.physical .ink{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .read-next{border-radius:50%;width:2.55em;height:2.55em;padding:0;right:.42em;bottom:.25em}
+ .read-next span{display:none}
+ .physical .ink{padding-inline:min(1.4em,5.5vw)}
+ .paper-news .mast{font-size:min(2.45em,10vw)}
+ .physical .film-strip img,.physical .c60{max-width:55vw}
+ .physical .stamp{position:relative;top:auto;right:auto;width:max-content;max-width:100%;margin-left:auto;margin-bottom:1.4em}
+ .physical .lettermark{margin-left:.32em}
+}
+

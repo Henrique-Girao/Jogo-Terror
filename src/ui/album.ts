@@ -1,3 +1,4 @@
+import {dragToRead,readingKey} from './reading'
 import {between, type Snapshot, type State} from '../simulation/progress'
 import {roomNames} from '../world/plan'
 import {icon,pad} from './icon'
@@ -34,20 +35,7 @@ export async function inspectPhoto(ui:Panels,item:Snapshot,mode:'kept'|'new'|'co
     btn('save',icon('download')+'Salvar foto','text-btn')+
     textBtn('close',mode==='new'?'Guardar':'Voltar','E',true)}
    </div>`)
-  if(zoom){
-   const tray=p.find('.tray')
-   tray.scrollLeft=(tray.scrollWidth-tray.offsetWidth)/2
-   tray.scrollTop=(tray.scrollHeight-tray.offsetHeight)/2
-   let x=0,y=0
-   tray.onpointerdown=e=>{
-    if(e.pointerType==='touch')return
-    tray.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY
-   }
-   tray.onpointermove=e=>{
-    if(!tray.hasPointerCapture(e.pointerId))return
-    tray.scrollBy(x-e.clientX,y-e.clientY);x=e.clientX;y=e.clientY
-   }
-  }
+  if(zoom)dragToRead(p.find('.tray'),true)
  }
  p.press=k=>{
   if(k==='zoom'){zoom=!zoom;draw()}
@@ -68,6 +56,7 @@ export async function inspectPhoto(ui:Panels,item:Snapshot,mode:'kept'|'new'|'co
  }
  p.escape=()=>p.press(ask?'cancel':zoom?'zoom':'close')
  p.key=e=>{
+  if(!ask&&readingKey(p.find('.tray'),e.code))return true
   if(e.repeat)return false
   if(e.code==='KeyZ'&&!ask){p.press('zoom');return true}
   if(e.code==='KeyE'&&!ask){p.press('close');return true}

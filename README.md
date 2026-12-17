@@ -38,6 +38,7 @@ Depois dos créditos, abra **Mesa de luz** no menu principal para rever as image
 | Fotografar pelo visor | E ou clique |
 | Ver o álbum | V com o caderno aberto |
 | Virar, ampliar uma pista | R, Z |
+| Rolar uma página ou mover uma ampliação | Setas, Page Up e Page Down |
 | Pedir dica durante uma atividade | H |
 | Ligar ou desligar a lanterna | F |
 | Pausar ou voltar | P para pausar, Esc para voltar ou pausar |
