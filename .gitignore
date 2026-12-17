@@ -6,3 +6,9 @@ artifacts/
 *.log
 .DS_Store
 .env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.local

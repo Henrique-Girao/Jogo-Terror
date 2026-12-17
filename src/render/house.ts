@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {View} from './view'
+import {SoftwareSampling} from './sampling'
+import {softwareDevice} from './quality'
 import {Visitor} from './visitor'
 import {Walk,actual,viewpoint,direction,dist,aim,type Motion} from '../simulation/walk'
 import {chores,has,householdTime,between,normal,until,since,shown,targetId,usable,type State} from '../simulation/progress'
@@ -52,15 +54,14 @@ export class HouseRuntime{
  private auto=1
  private frameCount=0
  private sample=0
- private software=false
+ private sampler?:SoftwareSampling
+ private animate=0
  private focusId=''
  private fov=67
  private previousFov=0
  constructor(public v:View,private state:State,private cfg:Settings){
   this.visitor=new Visitor(v.scene)
-  const gl=v.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
-  if(ext)this.software=/swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
-  if(this.software)this.auto=.5
+  if(softwareDevice()){this.sampler=new SoftwareSampling();this.auto=.47}
  }
  async load(){
   await Promise.all([this.v.load(),this.visitor.load()])
@@ -71,16 +72,18 @@ export class HouseRuntime{
  resize(){
   const res=this.cfg.resolution/100||this.auto
   this.v.resize(res)
+  this.sampler?.reset()
  }
  adapt(dt:number){
   if(this.cfg.resolution||dt<=0)return
+  if(this.sampler){this.sampler.sample(dt);return}
   this.frameCount++
   this.sample+=dt
   if(this.frameCount>=50||this.frameCount>5&&this.sample>1.61){
    const avg=this.sample/this.frameCount
    const old=this.auto
-   if(avg>.043)this.auto=Math.max(this.software?.32:.48,old-.135)
-   else if(avg<.019)this.auto=Math.min(this.software?.6:1,old+.05)
+   if(avg>.043)this.auto=Math.max(.48,old-.135)
+   else if(avg<.019)this.auto=Math.min(1,old+.05)
    if(old!==this.auto)this.resize()
    this.sample=this.frameCount=0
   }
@@ -88,6 +91,7 @@ export class HouseRuntime{
  reset(s:State){
   this.state=s;this.moving={};this.mode='free';this.actor=undefined;this.camera=undefined;this.visitor.hide()
   this.lamp=this.dark=this.blue=this.red=this.shake=this.storm=this.edge=0
+  this.sampler?.reset()
   this.time=s.elapsed
   this.target=undefined
   this.height=1.609;this.headBob=this.headSway=this.vy=this.stride=this.speed=this.drift=0
@@ -177,6 +181,7 @@ export class HouseRuntime{
    if(t===goal&&!init&&this.moving[id]!==undefined)continue
    const max=dt*(def.type==='slide'?2.82:def.type==='hinge'?2.07:3.1)
    t=init||show||Math.abs(t-goal)<=max?goal:t+Math.sign(goal-t)*max
+   this.animate=.23
    this.moving[id]=t;this.v.set(id,t)
   }
   this.walk.sync(this.moving,s.pose.at)
@@ -235,6 +240,14 @@ export class HouseRuntime{
    this.visitor.update(dt,false,0,.435,.07)
   }else this.visitor.hide()
   this.light(dt);this.updateCamera(dt)
-  if(draw)this.v.draw(this.time)
+  this.animate=Math.max(0,this.animate-dt)
+  if(!draw)return
+  if(this.sampler&&!this.cfg.resolution){
+   const transition=this.animate>0||this.dark>.003||this.storm>.01||this.mode==='fall'||this.mode==='fade'||
+    Math.abs(this.flash-Number(s.flash&&this.mode==='free'))>.03||s.stage==='danger'
+   const signal=this.room==='living'&&(s.stage==='signal'||!!s.motion.television)
+   if(!this.sampler.ready(this.v,dt,transition,this.visitor.root.visible,signal))return
+  }
+  this.v.draw(this.time)
  }
 }

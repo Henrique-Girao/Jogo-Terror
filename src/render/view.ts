@@ -16,6 +16,7 @@ export class View {
  mat!:Awaited<ReturnType<typeof materials>>
  private visibility!:Visibility
  private amount:Record<string,number>={}
+ private size=new T.Vector2()
  moving=new Map<string,Node>()
  objects:T.Mesh[]=[]
  light=new Map<Room,number>()
@@ -56,8 +57,10 @@ export class View {
  }
  resize(resolution=1){
   const w=window.innerWidth,h=window.innerHeight
-  this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5,1900/Math.max(w,h))*resolution)
-  this.renderer.setSize(w,h,false)
+  const ratio=Math.min(window.devicePixelRatio||1,1.5,1900/Math.max(w,h))*resolution
+  if(this.renderer.getPixelRatio()!==ratio)this.renderer.setPixelRatio(ratio)
+  const old=this.renderer.getSize(this.size)
+  if(w!==old.x||h!==old.y)this.renderer.setSize(w,h,false)
   this.camera.aspect=w/h
   this.camera.updateProjectionMatrix()
   if(this.mat)this.renderer.getDrawingBufferSize(this.mat.uniforms.uRes.value)
