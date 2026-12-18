@@ -71,6 +71,7 @@ const answeringMachine:Script=[
 const last=(s:State):Script=>[
  scene('visitor3'),wait(.85),talk('address1'),
  select('Entregar as provas',option('Evan Ward. O homem do retrato.',say('A lavanderia trouxe o casaco dele pra cá. Tenho o canhoto e a ficha da loja.')),option('O casaco foi entregue aqui por engano.',say('Olhe as iniciais no canhoto. E. W. Evan Ward, o homem da foto.'))),
+ ...(s.pages.includes('score')?[say('O Evan acabou de ganhar uma partida lá no bar. Deu no rádio.')]:[]),
  ...(has(s,'warned')?[say('Eu também liguei pra ele. Deixei um aviso.')]:[]),
  talk('address2'),say('Laurel Lane, número sessenta e um. A minha é a dezesseis. Inverteram os algarismos.'),
  talk('address3'),say('Tenho. Pode ir.'),wait(.84),talk('final'),wait(.57),scene('depart'),scene('bright'),next('quiet'),fx('quiet'),wait(1.216),say('Ele foi embora.'),wait(.873),fx('dryer'),say('A roupa. Tinha até esquecido.')

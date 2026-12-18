@@ -16,6 +16,7 @@ export interface Host {
  cancelVoice:()=>void
  dtmf?:(key:string)=>void
  hiss?:(amount:number)=>void
+ tune?:(frequency?:number,loud?:boolean)=>void
 }
 
 // Nested pages keep their DOM, scroll and focus while a photograph is being examined.

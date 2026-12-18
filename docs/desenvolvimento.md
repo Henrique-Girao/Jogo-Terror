@@ -49,7 +49,7 @@ A prova de visibilidade compara uma imagem de identificação dos cômodos com o
 
 **Reflexos.** `node tools/reflections.mjs` captura vistas da casa a partir da posição dos espelhos. Rode com o servidor de desenvolvimento ativo se modificar os cômodos refletidos. A imagem no vidro usa a direção refletida do olhar. Objetos móveis não são recalculados nesses reflexos.
 
-**Efeitos e trilha.** `python3 tools/foley.py` sintetiza os efeitos e ambientes. Requer NumPy, SciPy e FFmpeg com o codificador libmp3lame. Os MP3 originais do projeto estão em `public/audio`.
+**Efeitos e trilha.** `python3 tools/foley.py` sintetiza os efeitos e ambientes. Requer NumPy, SciPy e FFmpeg com o codificador libmp3lame. Use `python3 tools/broadcast.py` para produzir a música, os sons do salão de bilhar e a vinheta da rádio local. Os MP3 originais do projeto estão em `public/audio`.
 
 **Voz.** O modelo de voz não é necessário para jogar. Para produzir falas novas, prepare uma instalação local de Piper TTS 1.9.2, NumPy, SciPy e FFmpeg. Coloque o modelo [Faber medium](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium) e sua configuração em `.cache/pt_BR-faber-medium.onnx` e `.cache/pt_BR-faber-medium.onnx.json`. Edite as legendas em `src/simulation/voices.ts` e rode os comandos abaixo.
 

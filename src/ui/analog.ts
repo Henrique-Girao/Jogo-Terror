@@ -1,7 +1,8 @@
 import {asset,getImage} from '../assets'
 import {btn,numKeys} from './panel'
 import {screws,dial,range,action,repeat,clamp,type PuzzleFn} from './device'
-import {canRingEvan} from '../simulation/progress'
+import {canRingEvan,addPage} from '../simulation/progress'
+import {reception,frequencies} from '../simulation/radio'
 import {type Voice} from '../simulation/voices'
 import {icon} from './icon'
 
@@ -157,10 +158,9 @@ export const phone:PuzzleFn=d=>{
 const toFreq=(v:number)=>(v/10).toFixed(1).replace('.',',')
 export const radio:PuzzleFn=d=>{
  d.setup('O rádio da cozinha','Sintonize a emissora do boletim de trânsito e aumente o volume.','O jornal de sábado anuncia o boletim da WASH em 101,7 FM. Use os botões para o ajuste fino.','news')
- let freq=992,playing=false,abort=false
- const target=1017
+ let freq=992,playing=false,abort=false,boost=false
  const draw=()=>d.draw(`<div class="radio-shell">${screws}
-   <div class="tuning"><div class="band"><label>FM</label>
+   <div class="tuning"><div class="band" title="Arraste a agulha pela faixa FM"><label>FM</label>
     <i class="pointer"></i>
     <div class="marks">${repeat(11,i=>`<b>${88+i*2}</b>`)}</div>
     <div class="marks am">${[53,60,70,80,90,104,122,142,160].map(i=>`<b>${i}</b>`).join('')}</div>
@@ -171,32 +171,66 @@ export const radio:PuzzleFn=d=>{
    ${action('hear','Aumentar volume')}</div></div>
    ${range('frequency',880,1080,freq,1,'Frequência FM')}
    </div>`)
+ const volume=()=>d.find<HTMLButtonElement>('[data-do=hear]')
  function adjust(n:number,sound=true){
   if(playing)return
-  freq=clamp(n,880,1080)
+  freq=clamp(Math.round(n),880,1080)
+  boost=false
+  const {station,locked}=reception(freq)
   d.find('output').textContent=toFreq(freq)+' FM'
   d.find('.pointer').style.left=3.6+92.8*(freq-880)/200+'%'
   d.find('.knob').style.setProperty('--angle',(freq-1000)*2+'deg')
-  d.find<HTMLInputElement>('input').value=String(freq)
-  d.find('.band').classList.toggle('dial-lock',freq===target)
-  d.game.hiss?.(Math.min(.37,Math.abs(target-freq)/14))
+  const slider=d.find<HTMLInputElement>('input')
+  slider.value=String(freq)
+  slider.setAttribute('aria-valuetext',toFreq(freq)+' FM')
+  d.find('.band').classList.toggle('dial-lock',locked)
+  volume().textContent='Aumentar volume'
+  d.game.tune?.(freq)
   if(sound)d.fx('tick')
-  d.notice(freq===target?'WASH. O locutor está falando da ponte.':Math.abs(target-freq)<5?'Uma voz atrás do chiado.':freq===931?'Música antiga.':freq===970?'O jogo ainda não terminou.':'')
+  const names={ident:'WASH. O boletim de trânsito.',swing:'Uma música antiga. Conheço essa melodia.',poolroom:'Um locutor anuncia os resultados da liga.'}
+  d.notice(station?locked?names[station]:station==='swing'?'Um piano atrás do chiado.':'Peguei uma estação. Mais um pouco…':'')
+ }
+ function lockPlayback(active:boolean){
+  playing=active
+  d.sheet.body.classList.toggle('playback',active)
+  for(const b of d.board.querySelectorAll<HTMLInputElement|HTMLButtonElement>('input,button:not([data-do=hear])')){
+   b.disabled=active
+  }
+  volume().textContent=active?'Avançar fala':'Aumentar volume'
  }
  d.input=(_,n)=>adjust(n,false)
  async function listen(){
-  if(freq!==target){
-   d.fx('static');d.error(freq===931?'Dinah Washington. Não é a estação local.':freq===970?'Só o placar da liga de verão.':'Não dá para entender. Preciso do boletim local.')
+  const {station,locked}=reception(freq)
+  if(!station||!locked){
+   d.fx('static');d.error(station?'Quase. Vou ajustar a sintonia.':'Só chiado. Preciso do boletim local.')
    return
   }
-  d.game.hiss?.(.072);playing=true;d.sheet.body.classList.add('playback')
-  d.find('.radio-right .metal-key[data-do="hear"]').textContent='Avançar fala'
-  for(const k of ['storm1','storm2','storm3','storm4'] as const){
+  if(freq!==frequencies[station])adjust(frequencies[station],false)
+  if(station==='swing'){
+   boost=!boost
+   d.game.tune?.(freq,boost)
+   volume().textContent=boost?'Baixar volume':'Aumentar volume'
+   d.notice(boost?'O pai deixava essa estação ligada no laboratório. Revelava as fotos no compasso da música.':'Canções do Cais. Domingo também passava.')
+   return
+  }
+
+  const scores=station==='poolroom'
+  d.game.tune?.(freq,true)
+  lockPlayback(true)
+  const lines:Voice[]=scores?['score1','score2','score3','score4']:['storm1','storm2','storm3','storm4']
+  for(const k of lines){
    await d.game.voice(k)
    if(abort)return
   }
-  d.game.hiss?.(0)
-  d.sheet.body.classList.remove('playback')
+  lockPlayback(false)
+  if(scores){
+   addPage(d.game.s,'score')
+   d.notice('Um a zero… Igual à folha no sótão. Anotei no caderno.')
+   d.game.tune?.(freq,false)
+   d.fx('page')
+   return
+  }
+  d.game.tune?.()
   d.fx('click');d.done(.47,'Laurel Lane. Aqui mesmo.')
  }
  d.press=id=>{
@@ -211,8 +245,19 @@ export const radio:PuzzleFn=d=>{
   }
   return false
  }
- d.dispose=()=>{abort=true;d.game.hiss?.(0);if(playing)d.game.cancelVoice()}
+ d.dispose=()=>{abort=true;d.game.tune?.();if(playing)d.game.cancelVoice()}
  draw();adjust(freq,false)
+ const band=d.find('.band')
+ function slide(e:PointerEvent){
+  const {left,width}=band.getBoundingClientRect()
+  adjust(880+((e.clientX-left)/width-.036)*200/.928,false)
+ }
+ band.onpointerdown=e=>{
+  if(e.button!==0||playing)return
+  band.setPointerCapture(e.pointerId)
+  slide(e)
+ }
+ band.onpointermove=e=>{if(band.hasPointerCapture(e.pointerId))slide(e)}
 }
 
 export const tape:PuzzleFn=d=>{

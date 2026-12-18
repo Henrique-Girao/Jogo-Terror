@@ -107,3 +107,6 @@
 .marks{color:#e0dfbb;pointer-events:none;filter:drop-shadow(.04em .05em .07em #14140b);transform:rotate(-3deg)}
 .puzzle-mist .metal-key{font-size:max(15px,1em)}
 
+.radio-shell .band{touch-action:none;cursor:ew-resize}
+.playback .radio-shell .band{cursor:default}
+.playback .radio-shell :disabled{opacity:.7}

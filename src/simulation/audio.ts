@@ -1,4 +1,5 @@
 import {getBytes} from '../assets'
+import {frequencies,reception,type Reception,type Transmission} from './radio'
 import {diction,syllable} from './diction'
 import {voices,type Voice} from './voices'
 import {between,has,normal,since,until,type State} from './progress'
@@ -6,7 +7,8 @@ import type {Settings} from './save'
 import type {Fx} from './story'
 import type {Vec,Room} from '../world/plan'
 
-const foley=('answer appear beat beep blackout breathe busy chime click coast creak dial dread drop dryer flash floor fridge hang hard0 hard1 hard2 hard3 hum impact knock latch letter machine near night open page pipe pour rain reverse ring rustle safe snap snow soft0 soft1 soft2 soft3 static steps stool switch theme thunder tick tray vanish wash water wind wood0 wood1 wood2 wood3 zip').split(' ')
+const foley=('answer appear beat beep blackout breathe busy chime click coast creak dial dread drop dryer flash floor fridge hang hard0 hard1 hard2 hard3 hum impact knock latch letter machine near night open page pipe pour rain reverse ring rustle safe snap snow soft0 soft1 soft2 soft3 static steps stool switch theme thunder tick tray vanish wash water wind wood0 wood1 wood2 wood3 zip').split(' ').concat(Object.keys(frequencies))
+const broadcasts=Object.keys(frequencies) as Transmission[]
 const curves:Partial<Record<Fx,number>>={page:.26,click:.19,switch:.33,tick:.17,letter:.34,dial:.2,busy:.25,answer:.29,creak:.22,open:.36,dryer:.2,rustle:.24,tray:.25,drop:.36,water:.24,wash:.27,static:.35,vanish:.29,impact:1.04,blackout:.82,appear:.46,reverse:.25,stool:.31,floor:.28,night:.036}
 const receiver:Vec=[-1.74,.99,2.26],clock:Vec=[-2.01,1.79,-.09],front:Vec=[0,1.05,6.4],tv:Vec=[-4.27,.98,.83],machine:Vec=[-7.11,-2,3.71],ice:Vec=[-7,.91,-5.52]
 const calm=['hall','study','living','landing','guest','master']
@@ -41,6 +43,7 @@ export class Soundtrack{
  private upTime=0
  private lastStep=0
  private targetHiss=0
+ private receiver?:Reception
  private destroyed=false
  constructor(private config:Settings){}
  /** The first click is also the browser's audio permission gesture. */
@@ -145,13 +148,14 @@ export class Soundtrack{
  reset(title:boolean){
   for(const snd of this.live)snd.source.stop()
   this.layers.clear()
-  this.voiceSample=undefined;this.performance=undefined;this.title=title;this.quiet=0;this.chatter=0;this.targetHiss=0
+  this.voiceSample=undefined;this.performance=undefined;this.title=title;this.quiet=0;this.chatter=0;this.targetHiss=0;this.receiver=undefined
   this.tickTime=.5;this.ringTime=.1;this.upTime=0
   if(this.c)this.house.gain.value=1
   if(title)this.ambient('theme',.21)
  }
  menu(click:boolean){this.play(click?'click':'tick',click?.16:.074,click?.72:.95)}
  hiss(v:number){this.targetHiss=v}
+ tune(frequency?:number,loud=false){this.receiver=frequency?reception(frequency,loud):undefined}
  dtmf(key:string){
   const i='123456789*0#'.indexOf(key),c=this.c
   if(i<0||!c)return
@@ -225,7 +229,14 @@ export class Soundtrack{
   this.ambient('night',night?.072:0)
   this.ambient('water',now==='drip'&&!has(s,'tapOff')?.27:0,[-4.901,4.12,-.226])
   this.ambient('rain',!safe?(room==='guest'&&s.motion.sash?.225:this.at[1]<-1?.038:.1):0)
-  this.ambient('snow',this.targetHiss)
+  this.ambient('snow',this.receiver?.hiss??this.targetHiss,undefined,.071)
+  if(this.receiver||broadcasts.some(key=>this.layers.has(key))){
+   for(const key of broadcasts){
+    const channel=this.receiver?.station===key
+    const vol=channel?this.receiver!.gain:0
+    this.ambient(key,vol*(speaking&&key==='ident'?.074:1),undefined,.065)
+   }
+  }
   this.ambient('fridge',!black?.068:0,ice)
   this.ambient('machine',has(s,'washed')&&until(s,'wind')?.163:0,machine)
   this.ambient('dread',visitor?.159:!safe&&between(s,'blackout','quiet')?.056:0)

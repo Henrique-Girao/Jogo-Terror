@@ -24,6 +24,8 @@ Entre a passagem pelo guarda-roupa e a despedida, a moldura no hall mostra Evan 
 
 Ao sair do laboratório, a visita espera junto à lavanderia. A figura vira a cabeça só depois de ser vista. Mais tarde, durante a busca pelas duas vias, ela observa a rua da janela do corredor de cima. Permanece ali enquanto Henry olha. A câmera registra apenas o cômodo. Virar de costas, aproximar-se ou fotografar faz a figura desaparecer.
 
+O verso do jornal anuncia duas emissoras além da WASH. Em 93,1 FM, Henry reconhece a música que o pai ouvia no laboratório. Em 97,3 FM, o locutor anuncia a vitória de Evan na mesa do fundo como se a partida tivesse acabado agora. O placar é o da folha do sótão. Quem ouve o boletim todo guarda a anotação e usa a notícia ao entregar as provas.
+
 A fotografia é genuína. O segundo homem à mesa é Henry. Naquela noite ele perdera uma aposta para um desconhecido, Evan Ward. Bêbado, se recusou a pagar. Os dois brigaram. Henry saiu primeiro e esperou Evan no beco. Foi lá que o matou. O rosto volta ao foco somente quando Henry já está caindo.
 
 Os objetos emprestam material à mentira. A etiqueta do paletó é de Henry. O original no forro tem o número 16, o número da casa onde sempre esteve. O endereço 61 foi montado a partir dele. Uma linha da carta de Jo volta na boca do atendente. As três pancadas na fita são as do radiador. Quem conduziu a busca nunca errou de casa.

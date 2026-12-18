@@ -114,6 +114,7 @@ export class Game implements Host {
  cursor=(open:boolean)=>this.input.cursor(open||!this.active||this.paused||this.titleHold)
  fx=(key:Fx)=>this.sound.fx(key)
  hiss=(v:number)=>this.sound.hiss(v)
+ tune=(frequency?:number,loud=false)=>this.sound.tune(frequency,loud)
  dtmf=(k:string)=>this.sound.dtmf(k)
  wait=(s:number,frame?:(v:number,t:number)=>void)=>this.timeline.delay(s,frame)
  voice=(id:Voice)=>this.say(undefined,id)

@@ -35,10 +35,10 @@ def wobble(x,strength):
 def audio(key,who,line):
  ghost=who=='A visita'
  phone=who=='Telefone'
- radio=who.startswith('WASH')
+ radio=who.startswith(('WASH','WBRK'))
  rate=(1.09 if ghost else .966 if radio else 1.047)
  if key=='final':rate=1.177
- replace={'Henry':'Énri','Laurel Lane':'Lórel Lêin','Laurel Court':'Lórel Córt','Laurel Road':'Lórel Rôud','Ferry Street':'Féri Strít','Evan':'Évan','Ashford':'Éshford'}
+ replace={'Henry':'Énri','Laurel Lane':'Lórel Lêin','Laurel Court':'Lórel Córt','Laurel Road':'Lórel Rôud','Ferry Street':'Féri Strít','Evan':'Évan','Ashford':'Éshford','Blue Heron':'Blu Héron','Ward':'Uórd'}
  for k,v in replace.items():line=line.replace(k,v)
  if key=='final':line='Eu nunca me engano.'
  spoken=voice.synthesize(line,syn_config=SynthesisConfig(length_scale=rate,noise_scale=.435,noise_w_scale=.26,sentence_silence=.13))
@@ -68,7 +68,11 @@ def audio(key,who,line):
   x=lay(x,reverb(x,.44),.24)
   x+=np.random.randn(len(x))*.004
  elif radio:
-  x=filter(np.tanh(slow(x,1.028)*1.91),[168,5520],'bandpass')
+  if who.startswith('WBRK'):
+   x=filter(np.tanh(slow(x,.955)*2.4),[255,4540],'bandpass')
+   x=lay(x,reverb(x,.47),.19,.031)
+  else:
+   x=filter(np.tanh(slow(x,1.028)*1.91),[168,5520],'bandpass')
   x+=np.random.randn(len(x))*.0018
  else:
   x=slow(x,1.073 if key=='side1' else .963 if key=='side2' else 1.01)
