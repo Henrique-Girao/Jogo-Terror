@@ -51,6 +51,9 @@ permite guardar cópias JPEG das fotografias tiradas dentro do jogo.
 
 A Mesa de luz no menu principal fica disponível depois dos créditos.
 Você pode rever as imagens e baixar suas fotos antes de começar de novo.
+A partir da edição 1.1, é possível salvar o álbum completo. Use o disquete
+no menu principal e escolha Salvar cópia. Ao abrir esse arquivo de uma
+campanha concluída, o jogo restaura sua galeria.
 
 Obra de ficção. Contém tensão, sons súbitos, luzes oscilantes e
 referências a violência e consumo de álcool. Créditos e atribuições

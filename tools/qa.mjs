@@ -27,6 +27,7 @@ try{
  await run('tools/voice-test.mjs')
  await run('tools/lighting-test.mjs')
  await run('tools/transfer-test.mjs')
+ await run('tools/completed-test.mjs')
  await run('tools/shelter-test.mjs')
  await run('tools/visibility.mjs')
  if(process.argv.includes('--portable')){

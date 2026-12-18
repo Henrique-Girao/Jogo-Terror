@@ -36,10 +36,13 @@ export function storeSettings(cfg:Settings){
  try{localStorage.setItem(configKey,JSON.stringify(cfg))}catch{/* optional */}
 }
 let backup:State|null=null
+let transient=false,unlockedThisSession=false
+export function temporaryProgress(){return transient}
 export function persist(s:State){
  s.date=Date.now()
  backup=structuredClone(s)
- try{localStorage.setItem(saveKey,JSON.stringify(s));return true}catch{return false}
+ try{localStorage.setItem(saveKey,JSON.stringify(s));transient=false}catch{transient=true}
+ return !transient
 }
 const identifiers=(v:unknown):string[]=>{
  if(!Array.isArray(v))return []
@@ -126,5 +129,5 @@ export function restore():State|null{
  try{return decodeSave(backup?JSON.stringify(backup):localStorage.getItem(saveKey)||'')}
  catch{return null}
 }
-export function hasEnded(){try{return localStorage.getItem(endingKey)==='1'}catch{return false}}
-export function complete(){try{localStorage.setItem(endingKey,'1')}catch{/* optional */}}
+export function hasEnded(){if(unlockedThisSession)return true;try{return localStorage.getItem(endingKey)==='1'}catch{return false}}
+export function complete(){unlockedThisSession=true;try{localStorage.setItem(endingKey,'1')}catch{/* optional */}}
