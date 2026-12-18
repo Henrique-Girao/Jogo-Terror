@@ -16,7 +16,7 @@ Jogo de terror psicológico em primeira pessoa, em português brasileiro, para u
 
 Baixe **Casa-Errada.zip** no link acima, extraia o arquivo e abra **Casa-Errada.html** em um navegador moderno com WebGL 2 e aceleração gráfica. A edição portátil inclui imagens, fontes, áudio e o modelo 3D. Dispensa instalação e acesso à internet.
 
-A experiência foi concebida para computador, mouse e teclado. Há controles de toque. Fones de ouvido ajudam a localizar ruídos em outros cômodos. Em **Opções**, ajuste a sensibilidade, o campo de visão, o brilho, a resolução, as legendas de sons, o tamanho do texto e o movimento da câmera. A suavização de clarões vem ativa.
+A experiência foi concebida para computador, mouse e teclado. Há controles de toque. Fones de ouvido ajudam a localizar ruídos em outros cômodos. Em **Opções**, ajuste a sensibilidade, o campo de visão, o brilho, a resolução, as legendas de sons, o tamanho do texto e o movimento da câmera. A suavização de clarões vem ativa. A opção **Mostrar a lanterna na mão** controla a presença do objeto no canto da tela. O feixe continua disponível nos dois modos.
 
 O jogo salva o progresso neste navegador ao concluir ações e durante a exploração. **Continuar** retoma o último ponto salvo. Na edição portátil, preserve o nome e o local do arquivo e use o mesmo navegador e perfil. Janelas privativas e algumas políticas para arquivos locais podem restringir o armazenamento.
 

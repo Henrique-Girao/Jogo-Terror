@@ -28,6 +28,7 @@ try{
  await run('tools/television-test.mjs')
  await run('tools/voice-test.mjs')
  await run('tools/lighting-test.mjs')
+ await run('tools/torch-test.mjs')
  await run('tools/transfer-test.mjs')
  await run('tools/completed-test.mjs')
  await run('tools/shelter-test.mjs')

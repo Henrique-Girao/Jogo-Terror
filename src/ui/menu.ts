@@ -24,7 +24,7 @@ const options=(cfg:Settings)=>{
  <h3>Áudio</h3>${range('sound','Volume geral')}${range('voices','Vozes')}${range('ambient','Ambiente')}${toggle('muted','Silenciar áudio')}
  <h3>Câmera e imagem</h3>${range('sensitivity','Sensibilidade',5,100)}${range('fov','Campo de visão',54,86,'°')}${range('bright','Brilho',55,175)}
  <label><span>Resolução</span><select data-pref="resolution">${[[0,'Automática'],[100,'Nativa'],[80,'Alta'],[60,'Média'],[40,'Reduzida']].map(([a,b])=>`<option value="${a}" ${Number(a)===cfg.resolution?'selected':''}>${b}</option>`).join('')}</select></label>
- ${toggle('invert','Inverter eixo vertical')}${toggle('unlocked','Olhar arrastando o mouse')}
+ ${toggle('showTorch','Mostrar a lanterna na mão')}${toggle('invert','Inverter eixo vertical')}${toggle('unlocked','Olhar arrastando o mouse')}
  <h3>Acessibilidade</h3>${toggle('motion','Balanço da câmera')}${toggle('safe','Suavizar clarões')}${toggle('captions','Legendar sons do ambiente')}${range('size','Tamanho do texto',85,145,'%',5)}${toggle('hints','Mostrar lembretes')}${toggle('dot','Ponto central')}
  </div>`
 }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {Beam} from './beam'
 import {WeatherChannel} from './weather'
 import { softwareDevice } from './quality'
 import { getImage } from '../assets'
@@ -35,12 +36,12 @@ export async function materials(keys:string[], lights:Light[]){
   reflected.set(id,img)
  }))
  for(const tex of [lightmap,mask]){tex.minFilter=T.LinearFilter;tex.generateMipmaps=false}
- const tv=new WeatherChannel()
+ const tv=new WeatherChannel(),beam=new Beam()
  const uniforms={
   uMap:{value:albedo},uLight:{value:lightmap},uMask:{value:mask},uWorld:{value:street},uWeather:{value:tv.texture},
   uBulb:{value:new T.Vector4(0,0,0,0)},
   uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
-  uFlash:{value:0},uFlashDir:{value:new T.Vector3(0,0,-1)},uAim:{value:0},uSignal:{value:0},uMist:{value:0},
+  uFlash:{value:0},...beam.uniforms,uAim:{value:0},uSignal:{value:0},uMist:{value:0},
   uRes:{value:new T.Vector2()},uMapYard:{value:keys.indexOf('yard')},uScreen:{value:keys.indexOf('screen')},
   uMirror:{value:keys.indexOf('mirror')},uDarkroom:{value:0},
   uInFrame:{value:keys.indexOf('p6')},uRainTime:{value:0}
@@ -112,7 +113,9 @@ export async function materials(keys:string[], lights:Light[]){
     uniform float uTime,uRainTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
     uniform vec4 uSources[6],uBulb,uLampA,uLampB;
     uniform vec2 uLamps;
-    uniform vec3 uFlashDir;
+    uniform vec3 uBeamDir,uBeamAt;
+    uniform mat4 uBeamMat;
+    uniform highp sampler2DShadow uBeamMap;
     uniform vec2 uRes;
     uniform int uMapYard,uScreen,uMirror;
     out vec4 outColor;
@@ -262,11 +265,34 @@ export async function materials(keys:string[], lights:Light[]){
         base=reflected*reflected*dim*(1.9-edge)+haze*sat(lamp+sky+.27)+fr*.034;
       }
       if(uFlash>.001&&layer!=uMapYard){
-        float k=dot(-V,uFlashDir);
-        float disk=smoothstep(.852,.961,k)*.5+smoothstep(.97,.999,k)*.37+.095;
-        float fall=disk*(.12+.88*sat(dot(V,N)))*uFlash*(.35+.65*ao)/(.5+.295*d*d);
-        base+=albedo*vec3(1.2,1.15,.99)*fall*2.4;
-        base+=g*.15*fall*pow(sat(dot(V,R)),24.);
+        vec3 offset=uBeamAt-p;
+        float d2=dot(offset,offset);
+        vec3 L=offset*inversesqrt(.00002+d2);
+        float k=dot(-L,uBeamDir);
+        float facing=sat(dot(L,N));
+        float disk=.084*smoothstep(.758,.932,k)+.35*smoothstep(.86,.947,k)
+             +.126*smoothstep(.911,.94,k)+.425*smoothstep(.963,.997,k);
+        float ring=1.-smoothstep(.0,.023,abs(k-.916));
+        disk+=.047*ring*ring;
+        float visibility=0.;
+        if(k>.76){
+          // Receiver bias follows the footprint of one texel on the surface.
+          vec4 clip=uBeamMat*vec4(p+N*(.0045+.004*d*(1.-facing)),1.);
+          vec3 q=clip.xyz/max(.002,clip.w)*.5+.5;
+          q.z-=.000026/max(.052,clip.w);
+          if(q.z<1.&&q.z>.0){
+            vec2 delta=vec2(.83)/vec2(textureSize(uBeamMap,0));
+            visibility=.25*(texture(uBeamMap,q+vec3(delta,0.))
+                            +texture(uBeamMap,q+vec3(-delta,0.))
+                            +texture(uBeamMap,q+vec3(delta.x,-delta.y,0.))
+                            +texture(uBeamMap,q+vec3(-delta.x,delta.y,0.)));
+          }
+        }
+        float bounce=.117*(.3+.7*sat(dot(V,N)));
+        float fall=(disk*(.075+.925*facing)*visibility+bounce)*uFlash*(.33+.67*ao)/(.69+.204*d2);
+        vec3 tint=mix(vec3(1.21,.982,.673),vec3(1.16,1.12,.97),smoothstep(.917,.998,k));
+        base+=albedo*tint*fall*2.37;
+        base+=g*.139*fall*pow(sat(dot(L,R)),24.);
       }
       base+=albedo*uAim*(.15+.14*sin(uTime*3.));
       base=mix(base,vec3(.025,.037,.047),sat((d-1.)*.004)*(.5+3.*uMist));
@@ -284,6 +310,6 @@ export async function materials(keys:string[], lights:Light[]){
   rooms.set(id,m)
   return m
  }
- return {uniforms,create,rooms,switches,tv,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
+ return {uniforms,create,rooms,switches,tv,beam,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
 }
 

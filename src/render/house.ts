@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {Torch} from './torch'
 import {View} from './view'
 import {SoftwareSampling} from './sampling'
 import {softwareDevice} from './quality'
@@ -50,6 +51,8 @@ export class HouseRuntime{
  private drift=0
  private oldYaw=0
  private stepCounter=.17
+ private torch=new Torch()
+ private lastRaised=false
  private flash=0
  private energy=1
  private waking=1
@@ -98,6 +101,8 @@ export class HouseRuntime{
   this.socket=this.lamp=this.dark=this.blue=this.red=this.shake=this.storm=this.edge=0
   this.sampler?.reset()
   this.time=s.elapsed
+  this.flash=Number(s.flash)
+  this.lastRaised=false
   this.target=undefined
   this.height=1.609;this.headBob=this.headSway=this.vy=this.stride=this.speed=this.drift=0
   this.oldYaw=s.pose.yaw;this.room=this.walk.room(s.pose.at);this.fov=this.cfg.fov
@@ -264,7 +269,7 @@ export class HouseRuntime{
    this.previousFov=target;this.v.camera.fov=target;this.v.camera.updateProjectionMatrix()
   }
  }
- render(dt:number,voice:number,draw=true){
+ render(dt:number,voice:number,viewfinder=false){
   const s=this.state
   this.time+=dt
   const actor=this.actor
@@ -278,7 +283,8 @@ export class HouseRuntime{
   }else this.visitor.hide()
   this.light(dt);this.updateCamera(dt)
   this.animate=Math.max(0,this.animate-dt)
-  if(!draw)return
+  const raised=this.cfg.showTorch&&!viewfinder&&this.mode==='free'&&this.flash>.035
+  if(raised!==this.lastRaised){this.animate=.3;this.lastRaised=raised}
   if(this.sampler&&!this.cfg.resolution){
    const transition=this.animate>0||this.dark>.003||this.storm>.01||this.mode==='fall'||this.mode==='fade'||
     Math.abs(this.flash-Number(s.flash&&this.mode==='free'))>.03||s.stage==='danger'
@@ -286,5 +292,14 @@ export class HouseRuntime{
    if(!this.sampler.ready(this.v,dt,transition,this.visitor.root.visible,signal))return
   }
   this.v.draw(this.time)
+  if(raised){
+   const mat=this.v.mat,u=mat.uniforms,here=mat.rooms.get(this.room)
+   const power=u.uPower.value*(here?.uniforms.uRoom.value??1)
+   const motion=this.cfg.motion?Math.min(.96,this.speed*.38):0
+   const dx=Math.sin(this.stride)*motion*.46-34*this.headSway
+   const dy=Math.sin(2*this.stride)*motion*.38
+   this.torch.draw(this.v.renderer,this.v.camera.aspect,this.cfg.motion?this.flash:1,power,u.uDay.value,
+    this.room==='darkroom'?this.red:0,u.uBright.value,dx,dy,this.headSway*3)
+  }
  }
 }

@@ -24,6 +24,7 @@ export class View {
   this.renderer=new T.WebGLRenderer({canvas,antialias:!softwareDevice(),alpha:false,powerPreference:'high-performance'})
   this.renderer.setClearColor(0x0d0e10)
   this.camera.rotation.order='YXZ'
+  canvas.addEventListener('webglcontextrestored',()=>this.mat?.beam.reset())
  }
  async load(){
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -68,9 +69,9 @@ export class View {
  pose(at:Vec,yaw:number,pitch:number,roll=0){
   this.camera.position.fromArray(at)
   this.camera.rotation.set(pitch,yaw,roll,'YXZ')
-  this.camera.getWorldDirection(this.mat.uniforms.uFlashDir.value)
  }
  set(id:string,t:number){
+  if(this.amount[id]!==t&&this.mat)this.mat.beam.dirty=true
   this.amount[id]=t
   const node=this.moving.get(id)
   if(!node)return
@@ -82,6 +83,7 @@ export class View {
  draw(time:number) {
   this.mat.uniforms.uTime.value=time
   this.visibility.update(this.camera,this.objects,this.amount)
+  if(this.mat.uniforms.uFlash.value>.001)this.mat.beam.cast(this.renderer,this.scene,this.camera,time)
   this.renderer.render(this.scene,this.camera)
  }
 }

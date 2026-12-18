@@ -312,7 +312,7 @@ export class Game implements Host {
   if(render){
    this.idle=.096
    if(!panel)w.adapt(actual)
-   w.render(dt,this.sound.articulation())
+   w.render(dt,this.sound.articulation(),this.lens.active)
   }
   if(this.lens.active)this.lens.update()
   if(canLook){

@@ -98,6 +98,7 @@ export class InstantCamera {
    const p=visitor.position
    empty=this.fits([p.x,p.y+1.49,p.z],1,9.45)
    visitor.visible=false
+   v.mat.beam.dirty=true
   }
   try{
    frameLayer.value=v.mat.prints.family
@@ -109,6 +110,7 @@ export class InstantCamera {
   }finally{
    frameLayer.value=layer
    visitor.visible=wasThere
+   if(wasThere)v.mat.beam.dirty=true
    c.clearViewOffset()
    r.setRenderTarget(saved)
    res.copy(old)

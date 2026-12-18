@@ -6,7 +6,7 @@ const saveKey='casa-errada/campanha-v1',configKey='casa-errada/opcoes-v1',ending
 export const fileLimit=8*1024*1024
 export const defaultSettings={
  sound:78,voices:90, muted:false, ambient:83, sensitivity:48, bright:100, resolution:0,
- fov:67, invert:false, motion:true, safe:true, size:100, captions:true, hints:true, dot:true,unlocked:false
+ fov:67, invert:false, motion:true, safe:true, size:100, captions:true, hints:true, dot:true,unlocked:false,showTorch:true
 }
 export type Settings=typeof defaultSettings
 const ranges:Partial<Record<keyof Settings,[number,number]>>={
