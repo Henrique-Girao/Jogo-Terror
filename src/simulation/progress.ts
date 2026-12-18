@@ -27,6 +27,7 @@ export function between(s:State,a:Phase,b:Phase){return since(s,a)&&until(s,b)}
 export const chores=['mail','fridge','pantry','dishes','sash','washed','clockPrint'] as const
 export const canRingEvan=(s:State)=>between(s,'tune','declare')&&s.pages.includes('file')
 export const displacedPortrait=(s:State)=>between(s,'attic','quiet')
+export const weatherBroadcast=(s:State)=>!!s.motion.television&&!between(s,'signal','quiet')
 export const normal=(s:State)=>until(s,'ring')||since(s,'quiet')
 export const chapterLabels=['Antes da chuva','Linha cruzada','O avesso da foto','Achados e perdidos','A última mesa','Do outro lado da ponte','Depois da chuva']
 export const chapterStarts:Phase[]=['home','ring','archive','lookup','attic','files','quiet']
@@ -40,7 +41,7 @@ export function go(s:State,next:Phase){
  s.stage=next;s.areaTime=0
  if(next==='wind')s.motion.sash=1
  if(next==='drip'){s.motion.bathDoor=1;s.motion.sash=0}
- if(next==='signal')s.motion.sash=0
+ if(next==='signal'){s.motion.sash=0;s.motion.television=0}
  if(next==='blackout')s.flash=true
  if(next==='encounter'){s.motion.labDoor=1}
  if(next==='archive'){s.motion.spareDoor=1}
@@ -54,7 +55,7 @@ export function go(s:State,next:Phase){
  if(next==='files')s.motion.officeDoor=1
  if(next==='letter')s.motion.spareDoor=1
  if(next==='quiet'){
-  s.off=[];s.flash=false;s.stations=0
+  s.off=[];s.flash=false;s.stations=0;s.motion.television=0
   s.motion.sash=0
   for(const key of ['wardrobe','wardrobeR','icebox','myCloset','myClosetR','labDoor','deskDrawer','pantryDoor','lidTrunk'])s.motion[key]=0
  }

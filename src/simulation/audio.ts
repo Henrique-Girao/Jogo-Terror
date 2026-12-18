@@ -2,12 +2,12 @@ import {getBytes} from '../assets'
 import {frequencies,reception,type Reception,type Transmission} from './radio'
 import {diction,syllable} from './diction'
 import {voices,type Voice} from './voices'
-import {between,has,normal,since,until,type State} from './progress'
+import {between,has,normal,weatherBroadcast,since,until,type State} from './progress'
 import type {Settings} from './save'
 import type {Fx} from './story'
 import type {Vec,Room} from '../world/plan'
 
-const foley=('answer appear beat beep blackout breathe busy chime click coast creak dial dread drop dryer flash floor fridge hang hard0 hard1 hard2 hard3 hum impact knock latch letter machine near night open page pipe pour rain reverse ring rustle safe snap snow soft0 soft1 soft2 soft3 static steps stool switch theme thunder tick tray vanish wash water wind wood0 wood1 wood2 wood3 zip').split(' ').concat(Object.keys(frequencies))
+const foley=('answer appear beat beep blackout breathe busy chime click coast creak dial dread drop dryer flash floor forecast fridge hang hard0 hard1 hard2 hard3 hum impact knock latch letter machine near night open page pipe pour rain reverse ring rustle safe snap snow soft0 soft1 soft2 soft3 static steps stool switch theme thunder tick tray vanish wash water wind wood0 wood1 wood2 wood3 zip').split(' ').concat(Object.keys(frequencies))
 const broadcasts=Object.keys(frequencies) as Transmission[]
 const curves:Partial<Record<Fx,number>>={page:.26,click:.19,switch:.33,tick:.17,letter:.34,dial:.2,busy:.25,answer:.29,creak:.22,open:.36,dryer:.2,rustle:.24,tray:.25,drop:.36,water:.24,wash:.27,static:.35,vanish:.29,impact:1.04,blackout:.82,appear:.46,reverse:.25,stool:.31,floor:.28,night:.036}
 const receiver:Vec=[-1.74,.99,2.26],clock:Vec=[-2.01,1.79,-.09],front:Vec=[0,1.05,6.4],tv:Vec=[-4.27,.98,.83],machine:Vec=[-7.11,-2,3.71],ice:Vec=[-7,.91,-5.52]
@@ -237,6 +237,7 @@ export class Soundtrack{
     this.ambient(key,vol*(speaking&&key==='ident'?.074:1),undefined,.065)
    }
   }
+  this.ambient('forecast',weatherBroadcast(s)?.23:0,tv,.095)
   this.ambient('fridge',!black?.068:0,ice)
   this.ambient('machine',has(s,'washed')&&until(s,'wind')?.163:0,machine)
   this.ambient('dread',visitor?.159:!safe&&between(s,'blackout','quiet')?.056:0)
@@ -254,7 +255,7 @@ export class Soundtrack{
     this.emit('ring',.84,receiver,.944);this.ringTime=4.36;caption('Telefone tocando no hall')
    }
   }
-  if(now==='signal'||s.motion.television&&safe){
+  if(now==='signal'){
    this.chatter-=dt
    if(this.chatter<=0){this.emit('static',.21,tv,.62);this.chatter=.38+Math.random()*.28}
   }

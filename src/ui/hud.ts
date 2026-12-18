@@ -122,7 +122,8 @@ export class Hud{
   }
   this.subLine.append(document.createTextNode(words))
  }
- aim(what:string,target:boolean){
+ aim(what:string,target:boolean,reading=false){
+  this.prompt.classList.toggle('below-glass',reading)
   this.dot.classList.toggle('over',!!what)
   this.dot.classList.toggle('cue',target)
   this.dot.hidden=!this.cfg.dot&&!what

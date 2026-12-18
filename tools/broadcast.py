@@ -154,7 +154,38 @@ def station_id():
     broadcast("ident", x)
 
 
+def weather_music():
+    """Cable forecast music, a separate short electric piano arrangement."""
+    beat = 60 / 103
+    x = time(32 * beat) * 0
+    score = [
+        (48, (55, 59, 62, 64)), (45, (55, 60, 64, 71)),
+        (41, (57, 60, 64, 67)), (43, (55, 59, 62, 69)),
+        (48, (55, 59, 62, 64)), (47, (54, 59, 62, 69)),
+        (41, (57, 60, 64, 67)), (43, (55, 59, 62, 65)),
+    ]
+    for bar, (root, chord) in enumerate(score):
+        t = bar * beat * 4
+        mix(x, bass(root), t, .44)
+        mix(x, bass(root + 7), t + beat * 2.5, .33)
+        for i, n in enumerate(chord):
+            mix(x, piano(n, 4.25 * beat), t + i * .021, .2)
+        for n in range(8):
+            u = time(.15)
+            brush = air(u, 3660, 9000) * envelope(u, .007, .09) * np.exp(-17 * u)
+            mix(x, brush, t + beat * .5 * n, .037 if n % 2 else .073)
+            if n % 4 == 2:
+                snap = air(u, 440, 2350) * np.exp(-38 * u)
+                mix(x, snap, t + n * .5 * beat, .057)
+    for at, key in ((.5, 76), (1.5, 74), (2, 71), (3.5, 72), (6, 69), (7.5, 67),
+                    (10, 65), (11.5, 67), (13, 69), (15, 71), (16.5, 76), (18, 74),
+                    (19.5, 71), (22.5, 69), (23.5, 67), (25, 72), (27, 69), (29, 67)):
+        mix(x, piano(key, 1.31), beat * at, .32)
+    broadcast("forecast", x, 132, 4540)
+
+
 if __name__ == "__main__":
     late_show()
     poolroom()
     station_id()
+    weather_music()

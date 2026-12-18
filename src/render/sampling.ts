@@ -34,12 +34,12 @@ export class SoftwareSampling {
   this.previous.set(state)
   return changed
  }
- ready(v:View,dt:number,transition:boolean,figure:boolean,signal:boolean){
+ ready(v:View,dt:number,transition:boolean,figure:boolean,signal:number){
   const moving=this.changed(v.camera)
   this.motion=moving
   this.idle=moving||transition?0:this.idle+dt
   const rest=this.idle>.39&&!figure&&!signal
-  const pixels=rest?727000:figure&&!moving?258000:signal&&!moving?182000:this.movingPixels
+  const pixels=rest?727000:figure&&!moving?258000:signal&&!moving?(signal===2?392000:182000):this.movingPixels
   const w=innerWidth,h=innerHeight
   const effective=Math.min(window.devicePixelRatio||1,1.5,1900/Math.max(w,h))
   const target=Math.min(1,Math.sqrt(pixels/(w*h))/effective)

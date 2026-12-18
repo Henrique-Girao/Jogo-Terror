@@ -1,6 +1,6 @@
 import {HouseRuntime,guestReady} from './render/house'
 import {View} from './render/view'
-import {chapter,fresh,has,mark,between,since,until,current,targetId,go,type State} from './simulation/progress'
+import {chapter,fresh,has,mark,between,since,until,current,weatherBroadcast,targetId,go,type State} from './simulation/progress'
 import {startPhysics} from './simulation/walk'
 import {act,actions,label,reduce,type Cue,type Script,type Fx} from './simulation/story'
 import {voices,type Voice} from './simulation/voices'
@@ -317,7 +317,7 @@ export class Game implements Host {
   if(this.lens.active)this.lens.update()
   if(canLook){
    const f=w.select(),t=targetId(s)
-   this.hud.aim(f?label(s,f,t):'',f?.id===t)
+   this.hud.aim(f?label(s,f,t):'',f?.id===t,f?.id==='tv'&&weatherBroadcast(s))
    w.hint(this.hud)
    this.flashSave+=dt
    if(this.flashSave>=6.42)this.maybeSave()

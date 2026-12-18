@@ -8,7 +8,7 @@ import {icon} from './icon'
 
 export const screen:PuzzleFn=d=>{
  d.setup('O televisor','Gire o seletor de canais. Alguma coisa está tentando entrar no ar.','Procure o canal 6. Ajuste a estabilidade em 7 para segurar a imagem e desligue o aparelho.')
- let channel=3,vhold=2,t=0,lock=0,acc=0,closed=false
+ let channel=3,vhold=2,t=0,lock=0,acc=0,closed=false,queued=false,closeTime=0
  const tuned=()=>channel===6&&vhold===7
  d.draw(`<div class="tube-case">${screws}
   <div class="tube-bezel"><div class="tube-face"><canvas width="320" height="240"></canvas><i></i></div></div>
@@ -24,16 +24,23 @@ export const screen:PuzzleFn=d=>{
  let feed:HTMLImageElement|undefined,close:HTMLImageElement|undefined
  void getImage('art/hall.webp').then(x=>feed=x);void getImage('art/telefone.webp').then(x=>close=x)
  function hint(){
-  if(!tuned())lock=0
-  d.notice(channel===6?tuned()?'O telefone. Tem alguma coisa branca ao lado dele.':'Dá para ver uma sala. Falta acertar a estabilidade.':'Só chuvisco.')
+  if(!tuned()){lock=0;closeTime=0}
+  d.notice(channel===6?tuned()?'É o meu hall. De onde vem essa imagem?':'Dá para ver uma sala. Falta acertar a estabilidade.':'Só chuvisco.')
  }
- function set(n:number){channel=n>8?2:n;draw();d.fx('static');hint()}
- d.input=(_,n)=>{vhold=n;d.find('output').innerText=String(n);d.fx('click');hint()}
+ function set(n:number){if(queued||closed)return;channel=n>8?2:n;draw();d.fx('static');hint()}
+ d.input=(_,n)=>{if(queued||closed)return;vhold=n;d.find('output').innerText=String(n);d.fx('click');hint()}
+ function powerOff(){
+  closed=true;d.find('.tube-face').classList.add('collapse')
+  d.fx('switch');d.done(.47)
+ }
  d.press=id=>{
   if(id==='channel'){set(channel+1);return}
   if(!tuned()){d.error(channel===6?'Quero ver o que tem ali antes.':'O botão de desligar está emperrado.');return}
-  closed=true;d.find('.tube-face').classList.add('collapse')
-  d.fx('switch');d.done(.47)
+  // Let Henry see the change on the table even if the player reaches
+  // for the power button immediately after stabilising the picture.
+  queued=true
+  for(const control of d.board.querySelectorAll<HTMLButtonElement|HTMLInputElement>('input,button'))control.disabled=true
+  if(closeTime>=1.45)powerOff()
  }
  d.key=e=>{
   const n=numKeys(e.code)
@@ -45,7 +52,12 @@ export const screen:PuzzleFn=d=>{
   t+=dt;acc+=dt
   if(tuned()){
    const prev=lock;lock+=dt
-   if(lock>=1.9&&prev<1.9)d.fx('snap')
+   if(lock>=1.9&&prev<1.9){
+    d.fx('snap')
+    d.notice('O telefone. Tem alguma coisa branca ao lado dele.')
+   }
+   if(lock>=1.9&&(close||lock>5))closeTime+=dt
+   if(queued&&closeTime>=1.45){powerOff();return}
   }
   if(acc<.068)return
   acc=0

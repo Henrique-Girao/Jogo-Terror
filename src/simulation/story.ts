@@ -230,7 +230,11 @@ export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:str
  if(id==='sink'&&!has(s,'dishes'))return 'Lavar a louça'
  if(id==='washer'&&has(s,'basket')&&!has(s,'washed'))return 'Lavar a roupa'
  if(id==='fridge'&&s.motion.icebox)return 'Fechar geladeira'
- if(id==='tv'&&s.motion.television)return 'Desligar televisão'
+ if(id==='tv'||id==='remote'){
+  if(s.stage==='signal')return 'Ajustar televisão'
+  if(between(s,'portrait','quiet'))return 'Examinar televisão'
+  if(s.motion.television)return 'Desligar televisão'
+ }
  if(id==='pantry'&&has(s,'bags')&&!has(s,'pantry'))return 'Guardar produtos secos'
  if(id==='fridge'&&has(s,'bags')&&!has(s,'fridge'))return 'Guardar leite e manteiga'
  if(target===id&&verbs[id])return verbs[id]

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {WeatherChannel} from './weather'
 import { softwareDevice } from './quality'
 import { getImage } from '../assets'
 import type {Light, Room} from '../world/plan'
@@ -34,8 +35,9 @@ export async function materials(keys:string[], lights:Light[]){
   reflected.set(id,img)
  }))
  for(const tex of [lightmap,mask]){tex.minFilter=T.LinearFilter;tex.generateMipmaps=false}
+ const tv=new WeatherChannel()
  const uniforms={
-  uMap:{value:albedo},uLight:{value:lightmap},uMask:{value:mask},uWorld:{value:street},
+  uMap:{value:albedo},uLight:{value:lightmap},uMask:{value:mask},uWorld:{value:street},uWeather:{value:tv.texture},
   uBulb:{value:new T.Vector4(0,0,0,0)},
   uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
   uFlash:{value:0},uFlashDir:{value:new T.Vector3(0,0,-1)},uAim:{value:0},uSignal:{value:0},uMist:{value:0},
@@ -62,7 +64,7 @@ export async function materials(keys:string[], lights:Light[]){
   const m=new T.ShaderMaterial({
    glslVersion:T.GLSL3,
    side:T.FrontSide,
-   defines:{...(softwareDevice()?{MOBILE_LITE:1}:{}),...(room==='hall'?{HOUSE_PORTRAIT:keys.indexOf('p6')}:{})},
+   defines:{...(room==='living'?{LIVING_CRT:1}:{}),...(softwareDevice()?{MOBILE_LITE:1}:{}),...(room==='hall'?{HOUSE_PORTRAIT:keys.indexOf('p6')}:{})},
    uniforms:{...uniforms,uReflection:{value:reflected.get(room)??street},uRoom:{value:1},uLamps:{value:new T.Vector2(1,1)},uLampA:{value:source(lamps[0])},uLampB:{value:source(lamps[1])},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
    vertexShader:`
     uniform float uInFrame;
@@ -104,6 +106,9 @@ export async function materials(keys:string[], lights:Light[]){
     in vec3 n;
     uniform sampler2DArray uMap;
     uniform sampler2D uLight,uWorld,uReflection,uMask;
+    #ifdef LIVING_CRT
+    uniform sampler2D uWeather;
+    #endif
     uniform float uTime,uRainTime,uDay,uBlue,uRoom,uPower,uBright,uFlash,uEmit,uAim,uStorm,uSignal,uMist,uDarkroom,uRed;
     uniform vec4 uSources[6],uBulb,uLampA,uLampB;
     uniform vec2 uLamps;
@@ -220,11 +225,33 @@ export async function materials(keys:string[], lights:Light[]){
         base=outview*outview*mix(vec3(.055,.087,.15),vec3(2.1,1.87,1.58),uDay)+glaze+streak*.006;
         base+=uStorm*vec3(.54,.69,.83);
       }
+      #ifdef LIVING_CRT
       if(layer==uScreen){
-        float signal=hash(vec2(floor(tc.x*280.),floor(tc.y*214.)+floor(uTime*23.)*200.));
-        vec3 snow=vec3(.55,.75,.83)*(.09+signal*signal*.8)*(.8+.14*cos(tc.y*801.));
-        base=base*.14+snow*uSignal;
+        // Television glass remains dark and slightly reflective at rest.
+        vec2 q=tc-.5;
+        vec3 darkGlass=base*.10+.033*spec+vec3(.006,.008,.011)*ao;
+        base=darkGlass;
+        if(uSignal>.5){
+          float noise=hash(vec2(floor(tc.x*280.),floor(tc.y*214.)+floor(uTime*23.)*200.));
+          vec3 emission=vec3(.55,.75,.83)*(.09+noise*noise*.8);
+          if(uSignal>1.5){
+            vec2 uv=.5+q*(.968+.091*dot(q,q));
+            vec3 news=texture(uWeather,clamp(uv,.001,.999)).rgb;
+            emission=news*news*vec3(.946,1.045,1.105)*.94+vec3(.005,.008,.014)*noise;
+          }
+          float trace=.89+.115*cos(tc.y*902.)*(1.-smoothstep(.001,.009,fwidth(tc.y)));
+          float bezel=1.-smoothstep(.452,.506,pow(pow(abs(q.x),7.)+pow(abs(q.y),7.),1./7.));
+          base+=emission*trace*bezel*(1.-dot(q,q)*.43);
+        }
+      }else if(uSignal>.5){
+        vec3 tv=vec3(-4.377,.998,1.125)-p;
+        float d2=dot(tv,tv);
+        float direct=sat(dot(tv,N)*inversesqrt(.019+d2));
+        float spill=smoothstep(-.07,.24,-tv.z+tv.x*.135)*direct/(.45+d2);
+        float level=uSignal>1.5?.13:.36+.075*hash(vec2(floor(uTime*17.),43.));
+        base+=albedo*vec3(.48,.72,1.)*level*spill;
       }
+      #endif
       if(layer==uMirror){
         vec2 ray=vec2(dot(R,vec3(-N.z,0.,N.x)),-R.y);
         vec2 coord=.5+.31243*ray/max(.49,dot(R,N));
@@ -257,6 +284,6 @@ export async function materials(keys:string[], lights:Light[]){
   rooms.set(id,m)
   return m
  }
- return {uniforms,create,rooms,switches,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
+ return {uniforms,create,rooms,switches,tv,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
 }
 

@@ -4,7 +4,7 @@ import {SoftwareSampling} from './sampling'
 import {softwareDevice} from './quality'
 import {Visitor} from './visitor'
 import {Walk,actual,viewpoint,direction,dist,aim,type Motion} from '../simulation/walk'
-import {chores,has,householdTime,displacedPortrait,between,normal,until,since,shown,targetId,usable,type State} from '../simulation/progress'
+import {chores,has,householdTime,displacedPortrait,between,normal,weatherBroadcast,until,since,shown,targetId,usable,type State} from '../simulation/progress'
 import type {Settings} from '../simulation/save'
 import type {Soundtrack} from '../simulation/audio'
 import type {Controller} from '../ui/input'
@@ -226,7 +226,11 @@ export class HouseRuntime{
   u.uMist.value=normal(s)?0:blue?.56:.23
   u.uInFrame.value=this.v.mat.prints[displacedPortrait(s)?'visitor':'family']
   u.uRainTime.value=this.cfg.motion?t:0
-  u.uSignal.value=s.stage==='signal'||(normal(s)&&s.motion.television)?1:0
+  u.uSignal.value=s.stage==='signal'?1:weatherBroadcast(s)?2:0
+  if(u.uSignal.value===2&&(this.room==='living'||this.room==='hall'||this.room==='kitchen')){
+   const {h,m}=householdTime(s)
+   this.v.mat.tv.update(t,h,m,since(s,'quiet'))
+  }
   for(const [room,m] of this.v.mat.rooms){
    let factor=1
    if(blue&&this.mode!=='talk'){
@@ -278,7 +282,7 @@ export class HouseRuntime{
   if(this.sampler&&!this.cfg.resolution){
    const transition=this.animate>0||this.dark>.003||this.storm>.01||this.mode==='fall'||this.mode==='fade'||
     Math.abs(this.flash-Number(s.flash&&this.mode==='free'))>.03||s.stage==='danger'
-   const signal=this.room==='living'&&(s.stage==='signal'||!!s.motion.television)
+   const signal=this.room==='living'?this.v.mat.uniforms.uSignal.value:0
    if(!this.sampler.ready(this.v,dt,transition,this.visitor.root.visible,signal))return
   }
   this.v.draw(this.time)

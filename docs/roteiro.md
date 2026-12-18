@@ -10,7 +10,7 @@ Um homem abandonou um paletó no Blue Heron. O bar fica na outra ponta de Ashfor
 
 | Núcleo | Ação e informação |
 | :--- | :--- |
-| Antes da chuva | Correspondência de Jo. Câmera instantânea do pai no escritório. Retrato do relógio para o relojoeiro, compras, roupa, janela do quarto de hóspedes e louça. A lâmpada fica para depois. Sopa e jornal na sala de jantar. O rádio fala da ponte. |
+| Antes da chuva | Correspondência de Jo. Câmera instantânea do pai no escritório. Retrato do relógio para o relojoeiro, compras, roupa, janela do quarto de hóspedes e louça. A lâmpada fica para depois. Sopa e jornal na sala de jantar. O WSTN 6 da sala anuncia o fechamento da ponte e o desvio pelo lado oeste. |
 | Linha cruzada | Telefone mudo, relógio parado às 20h17. A hora na margem da foto de Henry mudou. A mesma janela aberta. Água fria, espelho embaçado. Os números no vidro indicam como sintonizar a televisão, que mostra o hall. Um retrato sobre o aparador. Quadro de força no porão. Primeira conversa no hall. |
 | O avesso | No verso do retrato há um número de serviço. O arquivo no quarto dos fundos e a gaveta do escritório levam ao negativo. Sob a luz vermelha, recuperar a parte cortada do retrato. Um letreiro, um bilhar, um segundo copo. |
 | Achados e perdidos | Identificar o estabelecimento na lista telefônica. Discar. A voz diz que mandou o paletó de volta. No guarda-roupa de hóspedes, o canhoto e as iniciais de uma lavanderia. Alguém no corredor. Abrigar-se. |
