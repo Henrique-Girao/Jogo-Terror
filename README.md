@@ -1,4 +1,4 @@
-# Casa Errada · 1.1.0
+# Casa Errada · 1.2.0
 
 **[Baixar o jogo · Casa-Errada.zip](https://raw.githubusercontent.com/Henrique-Girao/Jogo-Terror/jogavel/Casa-Errada.zip)**
 
@@ -12,4 +12,4 @@ Antes de substituir uma edição, abra **Partidas → Salvar cópia** na pausa p
 
 Contém tensão psicológica, sons súbitos, luzes oscilantes e referências a violência e consumo de álcool.
 
-[Código da edição 1.1.0](https://github.com/Henrique-Girao/Jogo-Terror/tree/b85a390409c59db332010ab9c358a330a27a42ba) · [Histórico das versões](https://github.com/Henrique-Girao/Jogo-Terror/releases) · [SHA-256](Casa-Errada.zip.sha256)
+[Código da edição 1.2.0](https://github.com/Henrique-Girao/Jogo-Terror/tree/c6f3ed9501a8cf29a6c623387b1fda96b23e6521) · [Histórico das versões](https://github.com/Henrique-Girao/Jogo-Terror/releases) · [SHA-256](Casa-Errada.zip.sha256)
