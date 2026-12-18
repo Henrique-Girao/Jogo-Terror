@@ -1,3 +1,4 @@
+import {marks} from './proof'
 import {dragToRead,readingKey} from './reading'
 import { asset } from '../assets'
 import { papers } from '../simulation/papers'
@@ -18,10 +19,11 @@ export function paperContent(key:string,back=false){
  const lines=back?paper.verso!:paper.body
  const photo=paper.image&&!back
  const title=back?paper.backTitle:paper.title
+ const image=photo?`<img class="print" alt="${title}" draggable="false" src="${asset(paper.image!)}">`:''
  const head=back?'':paper.head
  const foot=back?'':paper.foot
  return `<article class="physical paper-${paper.type} item-${key} ${back?'turned':''} ${photo?'front-photo':''}">
-   ${photo?`<img class="print" alt="${title}" draggable="false" src="${asset(paper.image!)}">`:''}
+   ${photo&&key==='print'?`<div class="marked-copy">${image}${marks()}</div>`:image}
    <div class="ink">
    ${paper.type==='news'&&!back?`<div class="mast">${foot}</div>`:''}
    ${symbol(key,back)}

@@ -19,6 +19,7 @@ try{
  await run('tools/touch-test.mjs')
  await run('tools/layout.mjs')
  await run('tools/reading-test.mjs')
+ await run('tools/loupe-test.mjs')
  await run('tools/campaign.mjs')
  await run('tools/album-test.mjs')
  await run('tools/side-stories.mjs')

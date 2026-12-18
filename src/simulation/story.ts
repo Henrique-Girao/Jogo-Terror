@@ -1,7 +1,7 @@
 import {has,mark,addPage,canRingEvan,displacedPortrait,since,until,between,go,reconcile, type Phase,type State} from './progress'
 import {portableLamps,type Focus} from '../world/plan'
 import type {Voice} from './voices'
-export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'mist'|'screen'|'power'|'files'|'lab'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
+export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'mist'|'screen'|'power'|'files'|'lab'|'loupe'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
 export type Fx='letter'|'tick'|'zip'|'pour'|'beep'|'open'|'water'|'latch'|'wash'|'creak'|'page'|'switch'|'dryer'|'impact'|'click'|'steps'|'dial'|'busy'|'hang'|'answer'|'knock'|'hum'|'drop'|'blackout'|'static'|'flash'|'dinner'|'night'|'quiet'|'chime'|'breathe'|'tray'|'snap'|'appear'|'vanish'|'reverse'|'floor'|'safe'|'rustle'|'stool'
 export type Cue=
  |{kind:'line';text?:string;voice?:Voice;duration?:number}
@@ -11,7 +11,7 @@ export type Cue=
  |{kind:'fx';key:Fx}
  |{kind:'wait';secs:number}
  |{kind:'scene';key:'hide'|'fall'|'visitor'|'visitor2'|'visitor3'|'depart'|'plate'|'dark'|'bright'|'finish'|'breathe'|'bulb'|'compose'|'revisit'|'exposure'}
- |{kind:'state';stage?:Phase;flag?:string;set?:Record<string,number>}
+ |{kind:'state';stage?:Phase;archive?:string;flag?:string;set?:Record<string,number>}
 type Option={text:string;then:Cue[]}
 export type Script=Cue[]
 const say=(text:string,duration?:number):Cue=>({kind:'line',text,duration})
@@ -30,6 +30,7 @@ export function reduce(s:State,q:Cue){
  if(q.kind==='page')addPage(s,q.key)
  if(q.kind==='state'){
   if(q.flag)mark(s,q.flag)
+  if(q.archive)addPage(s,q.archive)
   if(q.set)Object.assign(s.motion,q.set)
   if(q.stage)go(s,q.stage)
   reconcile(s)
@@ -165,7 +166,12 @@ export function actions(s:State,id:string):Script {
  case 'negative':return [fx('click'),page('negative'),move({deskDrawer:0}),next('expose'),say('O laboratório no porão. Faz tanto tempo que não uso o ampliador.')]
  case 'chemistry':return [page('baths')]
  case 'develop':
-  if(k==='expose')return [page('baths'),puzzle('lab'),fx('tray'),page('print'),next('lookup'),fx('creak'),say('É um bar. Será que ainda consta na lista telefônica?')]
+  if(k==='expose')return [
+   ...(has(s,'developed')?[]:[page('baths'),puzzle('lab'),fx('tray'),done('developed')]),
+   puzzle('loupe'),{kind:'state',stage:'lookup',archive:'print'},fx('creak'),
+   say('Dois copos. Quem tirou a foto estava bebendo com ele.'),
+   say('Blue Heron. Será que ainda consta na lista telefônica?')
+  ]
   return s.pages.includes('print')?[page('print')]:[say('Sem negativo não adianta ligar o ampliador.')]
  case 'directory':
   if(k==='lookup')return [puzzle('directory'),page('pub'),next('callBar')]
@@ -235,6 +241,7 @@ export function label(s:State,f:Pick<Focus,'text'|'kind'|'id'|'room'>,target:str
   if(between(s,'portrait','quiet'))return 'Examinar televisão'
   if(s.motion.television)return 'Desligar televisão'
  }
+ if(id==='develop'&&s.stage==='expose'&&has(s,'developed'))return 'Examinar ampliação'
  if(id==='pantry'&&has(s,'bags')&&!has(s,'pantry'))return 'Guardar produtos secos'
  if(id==='fridge'&&has(s,'bags')&&!has(s,'fridge'))return 'Guardar leite e manteiga'
  if(target===id&&verbs[id])return verbs[id]

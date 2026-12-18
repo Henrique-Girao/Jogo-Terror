@@ -79,7 +79,7 @@ export const lab:PuzzleFn=d=>{
   d.find('.lab-print').dataset.phase=String(stage)
   d.find('[data-do="'+id+'"]').classList.add('used')
   d.find('[data-do="'+id+'"]').toggleAttribute('disabled',true)
-  d.notice(['','', 'Uma garça. O letreiro estava fora do corte.','A imagem parou de escurecer. Falta o fixador.','Blue Heron.'][stage])
+  d.notice(['','', 'Outra foto do mesmo homem. Desta vez dá para ver o salão.','A imagem parou de escurecer. Falta o fixador.','Agora posso usar a lupa.'][stage])
   if(stage===4){d.board.classList.remove('redlight');d.done(1.25)}
  }
  d.tick=dt=>{

@@ -37,7 +37,7 @@ async function runStage(){
   if(!state.busy&&!m)return
   if(m?.startsWith('device puzzle-')){
    const id=m.slice('device puzzle-'.length)
-   if(['tape','align','lab','bulb'].includes(id))await snap('campaign-'+id)
+   if(['tape','align','lab','loupe','bulb'].includes(id))await snap('campaign-'+id)
    await solve(p,id)
    continue
   }

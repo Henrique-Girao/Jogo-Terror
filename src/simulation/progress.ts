@@ -104,7 +104,9 @@ export function current(s:State):Task {
  case 'encounter':return task('visitor','hall','Voltar ao telefone','Tem alguém me chamando do hall.','Suba do porão e volte para o centro do hall. Olhe na direção da entrada.')
  case 'archive':return task('album','spare','Consultar o arquivo de fotografias','O carimbo no verso parece ser da loja do pai. Jo deixou os registros no quarto dos fundos.','No alto da escada, vire à direita. O livro marrom está sob a janela. Procure o serviço 27 de julho de 1989.')
  case 'desk':return (s.motion.deskDrawer??0)>.5?task('negative','study','Retirar o negativo','A lata de filme está na gaveta aberta.','Olhe para dentro da gaveta, de pé junto à cadeira.'):task('deskDrawer','study','Abrir a gaveta da escrivaninha','Os negativos avulsos ficam na mesa grande do escritório.','O escritório fica ao lado da entrada, à direita de quem entra na casa. Vá até o lado da cadeira e mire nos puxadores da gaveta comprida.')
- case 'expose':return task('develop','darkroom','Revelar o quadro inteiro','Quem fez essa cópia cortou as bordas. Preciso ver o lugar onde ele estava.','O laboratório fica atrás da porta nos fundos do porão, do mesmo lado da lavanderia. A ficha na mesa indica 8 segundos. Banhos I, II e III, nessa ordem.')
+ case 'expose':return has(s,'developed')
+  ?task('develop','darkroom','Examinar a ampliação','É o mesmo homem, em outro instante. O que havia ao redor dele?','Na bancada do laboratório, use a lupa sobre o néon, a mesa de bilhar e os dois copos no balcão.')
+  :task('develop','darkroom','Revelar o quadro 17','Guardaram outro negativo junto com o retrato. Talvez dê para ver onde ele estava.','O laboratório fica atrás da porta nos fundos do porão, do mesmo lado da lavanderia. A ficha na mesa indica 8 segundos. Banhos I, II e III, nessa ordem.')
  case 'lookup':return task('directory','study','Procurar o bar na lista telefônica','O letreiro aparece à esquerda da ampliação. Há uma lista em cima da mesa do escritório.','O letreiro diz Blue Heron. Abra a lista em cima da escrivaninha e selecione o estabelecimento na página de bares.')
  case 'callBar':return task('phone','hall','Ligar para o bar','Anotei o número na página da lista. Pode ser que alguém reconheça a descrição.','Use o telefone do hall. Disque 555-0138 e confirme a ligação.')
  case 'coat':return task('wardrobe','guest','Procurar o paletó','Um embrulho para um hóspede. Só há um quarto onde eu guardaria isso.','No quarto de hóspedes, abra as portas do guarda-roupa e examine a etiqueta no paletó marrom.')
@@ -147,7 +149,7 @@ export function shown(s:State,id:string){
   case 'jacket':return between(s,'coat','quiet')
   case 'linens':return true
   case 'washDry':return has(s,'hung')
-  case 'print':return between(s,'lookup','quiet')
+  case 'print':return between(s,'lookup','quiet')||s.stage==='expose'&&has(s,'developed')
   case 'cassette':return s.stage==='attic'&&!!s.motion.lidTrunk
   case 'spareBulb':return !has(s,'bulb')
   case 'steps':return !has(s,'steps')
