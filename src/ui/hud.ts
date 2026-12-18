@@ -86,9 +86,9 @@ export class Hud{
   this.root.hidden=true;this.notify.hidden=true;this.sub.hidden=true
   this.veil.style.cssText=''
  }
- updateGoal(s:State){
+ updateGoal(s:State,remind=false){
   const task=current(s)
-  if(this.lastGoal===task.goal)return
+  if(!remind&&this.lastGoal===task.goal)return
   this.lastGoal=task.goal;this.reminder=7.6
   this.goalBox.innerHTML=`<div class="goal-sub">${icon('book')} ${roomNames[task.place]}</div><div>${task.goal}</div>`
  }

@@ -33,6 +33,12 @@ Se o cursor continuar livre, arraste para olhar. As setas também giram
 a câmera. No toque, deslize do lado esquerdo para andar e do lado
 direito para olhar. Aponte para o objeto e use o botão de ação.
 
+No caderno, selecione uma tarefa para acompanhar seus próximos passos.
+Na planta, o marcador azul indica sua posição e a direção do olhar.
+O ponto vermelho sob o nome do andar indica o destino da tarefa.
+Para examinar uma foto com a lupa, clique ou toque nos detalhes.
+No teclado, mova a lupa com as setas e marque com E.
+
 PROGRESSO
 
 O jogo salva neste navegador. Retorne pelo mesmo arquivo e perfil,

@@ -1,4 +1,4 @@
-import {fresh,phases,type State,type Snapshot,type Phase} from './progress'
+import {fresh,phases,follow,type State,type Snapshot,type Phase} from './progress'
 import {roomNames,portableLamps,grade,defaultPose,type Room,type Vec} from '../world/plan'
 import {papers} from './papers'
 
@@ -118,6 +118,7 @@ export function decodeSave(text:string):State|null{
  }
  if(s.motion.receiver)s.motion.receiver=0
  s.album=album(raw.album)
+ if(typeof raw.tracked==='string')follow(s,raw.tracked)
  if(s.stage==='danger'){
   s.pose={at:[4.92,3.1,2.438],yaw:0,pitch:-.219}
   s.motion.wardrobe=s.motion.wardrobeR=s.motion.guestDoor=1

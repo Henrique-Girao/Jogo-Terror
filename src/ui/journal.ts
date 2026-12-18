@@ -1,4 +1,4 @@
-import {chapter,chapterLabels,checklist,has,householdTime,type Task,type State} from '../simulation/progress'
+import {chapter,chapterLabels,checklist,follow,current,has,householdTime,type Task,type State} from '../simulation/progress'
 import {floorIndex,roomNames,storeys,locate,type House,type Room} from '../world/plan'
 import {papers} from '../simulation/papers'
 import {asset} from '../assets'
@@ -69,9 +69,11 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'|'album'='task
  const p=ui.push('journal')
  const {s,house}=p.game
  const tasks=checklist(s),place=locate(house.rooms,s.pose.at)
- let selected=Math.max(0,tasks.findIndex(t=>!t.done))
+ const tracked=current(s).id
+ let selected=Math.max(0,tasks.findIndex(t=>t.id===tracked))
  let floor=floorIndex(s.pose.at[1])
  let tip=false
+ const taskFloor=()=>house.rooms.find(r=>r.room===tasks[selected].place)?.floor
  p.game.fx('page')
  function draw(){
   const task=tasks[selected]
@@ -81,7 +83,7 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'|'album'='task
   const dest=house.rooms.find(r=>r.room===task.place)?.floor??1
   const location=storeys[dest]+' · '+roomNames[task.place]
   const book=onMap?
-  `<div class="floor-nav">${storeys.map((f,i)=>btn('floor'+i,f,i===floor?'marked':'')).join('')}</div>
+  `<div class="floor-nav">${storeys.map((f,i)=>btn('floor'+i,f,(i===floor?'marked ':'')+(i===dest&&!task.done?'destination':''))).join('')}</div>
   <div class="mapholder">${map(house,s,floor,task.place)}</div>
   <p class="legend"><i></i>${roomNames[place]} · ${storeys[floorIndex(s.pose.at[1])]}</p>`:
   page==='album'?contactSheet(s):`<h2>Guardados <small>${pad(pages.length)}</small></h2>
@@ -117,10 +119,11 @@ export async function journal(ui:Panels,page:'tasks'|'clues'|'map'|'album'='task
   }
   if(id==='tasks'||id==='clues'||id==='map'||id==='album'){
    page=id
-   if(id==='map')floor=floorIndex(s.pose.at[1])
+   if(id==='map')floor=taskFloor()??floorIndex(s.pose.at[1])
   }else if(id==='tip')tip=!tip
   else if(id.startsWith('task')){
    selected=Number(id.slice(4));tip=false
+   follow(s,tasks[selected].id)
    floor=house.rooms.find(r=>r.room===tasks[selected].place)?.floor??1
   }else if(id.startsWith('floor'))floor=Number(id.slice(5))
   p.game.fx('page')

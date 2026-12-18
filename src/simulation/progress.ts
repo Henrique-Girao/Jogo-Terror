@@ -10,7 +10,7 @@ export interface Snapshot {
 }
 export interface State {
  version:1; stage:Phase; pose:ReturnType<typeof defaultPose>; elapsed:number; areaTime:number
- flags:string[]; pages:string[]; album:Snapshot[]; motion:Record<string,number>; off:string[]
+ flags:string[]; pages:string[]; album:Snapshot[]; tracked?:string; motion:Record<string,number>; off:string[]
  visited:Room[]; flash:boolean; stations:number; deaths:number; date:number; seen:string[]
 }
 export const fresh=():State=>({
@@ -38,6 +38,7 @@ export function householdTime(s:State){
  return {h:Math.floor(mins/60),m:mins%60,label:String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')}
 }
 export function go(s:State,next:Phase){
+ if(next!==s.stage)delete s.tracked
  s.stage=next;s.areaTime=0
  if(next==='wind')s.motion.sash=1
  if(next==='drip'){s.motion.bathDoor=1;s.motion.sash=0}
@@ -60,9 +61,25 @@ export function go(s:State,next:Phase){
   for(const key of ['wardrobe','wardrobeR','icebox','myCloset','myClosetR','labDoor','deskDrawer','pantryDoor','lidTrunk'])s.motion[key]=0
  }
 }
+// Carry the selected activity through its individual steps. Only offer a
+// task that exists in the current chapter and is still available.
+const related:Record<string,string[]>={
+ mail:['oldCamera','clock'],oldCamera:['clock'],bags:['fridge','pantry'],
+ fridge:['pantry'],pantry:['fridge'],hamper:['washer']
+}
+export function follow(s:State,id:string){
+ if(checklist(s).some(t=>!t.done&&t.id===id))s.tracked=id
+}
 export function reconcile(s:State){
  if(s.stage==='home'&&chores.every(k=>has(s,k)))go(s,'cook')
  if(s.stage==='supplies'&&has(s,'bulb')&&has(s,'steps'))go(s,'height')
+ if(s.tracked){
+  const active=checklist(s).filter(t=>!t.done)
+  if(active.some(t=>t.id===s.tracked))return
+  const next=related[s.tracked]?.find(id=>active.some(t=>t.id===id))
+  if(next)s.tracked=next
+  else delete s.tracked
+ }
 }
 export interface Task {id:string;goal:string;place:Room;detail:string;tip:string;done?:boolean}
 function task(id:string,place:Room,goal:string,detail:string,tip:string,done=false):Task{return {id,goal,place,detail,tip,done}}
@@ -84,12 +101,16 @@ export function checklist(s:State):Task[]{
  if(s.stage==='supplies')return [
   task('bulb','pantry','Pegar a lâmpada reserva','A última caixa está na despensa da cozinha.','Olhe na prateleira acima da farinha.',has(s,'bulb')),
   task('steps','shop','Buscar a escadinha','Guardo a escadinha de madeira na oficina, no porão.','Desça pela escada que começa nos fundos do hall. Vire à esquerda ao chegar ao porão. A escadinha está junto à estante.',has(s,'steps'))]
- if(canRingEvan(s))return [current(s),task('phone','hall','Ligar para Evan (opcional)','O telefone dele está na ficha. Talvez ainda dê tempo de avisar.','Use o telefone no aparador do hall. Na ficha de Evan Ward consta o número 555-0141.',has(s,'dialed'))]
- return [current(s)]
+ if(canRingEvan(s))return [primary(s),task('phone','hall','Ligar para Evan (opcional)','O telefone dele está na ficha. Talvez ainda dê tempo de avisar.','Use o telefone no aparador do hall. Na ficha de Evan Ward consta o número 555-0141.',has(s,'dialed'))]
+ return [primary(s)]
 }
 export function current(s:State):Task {
+ if(s.stage!=='home'&&s.stage!=='supplies'&&!s.tracked)return primary(s)
+ const tasks=checklist(s)
+ return (s.tracked?tasks.find(t=>!t.done&&t.id===s.tracked):undefined)??tasks.find(t=>!t.done)??task('front','hall','Conferir o caderno','','')
+}
+function primary(s:State):Task {
  switch(s.stage){
- case 'home':case 'supplies':return checklist(s).find(t=>!t.done)??task('front','hall','Conferir o caderno','','')
  case 'cook':return task('stove','kitchen','Aquecer o jantar','Uma panela de sopa no fogão. Já está ficando tarde.','Use a boca da frente à direita, em fogo baixo, como diz a receita junto ao rádio.')
  case 'meal':return task('meal','dining','Sentar à mesa','A sopa está servida. Quero ver o que saiu no jornal.','Vá pela passagem em frente à cozinha, do outro lado do hall. Olhe para a tigela junto ao jornal.')
  case 'ring':return task('phone','hall','Atender o telefone','O telefone do hall está tocando.','Fica no aparador em frente à escada, perto do abajur.')

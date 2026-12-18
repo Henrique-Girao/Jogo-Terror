@@ -45,7 +45,7 @@ Depois dos créditos, abra **Mesa de luz** no menu principal para rever as image
 | Ligar ou desligar a lanterna | F |
 | Pausar ou voltar | P para pausar, Esc para voltar ou pausar |
 
-Se o navegador não capturar o cursor, arraste o mouse para olhar ou marque **Olhar arrastando o mouse** em Opções. No toque, deslize do lado esquerdo para andar e do direito para olhar. Use o botão de ação quando estiver de frente para um objeto. As dicas no caderno são opcionais. O marcador na planta indica sua posição e a direção do olhar.
+Se o navegador não capturar o cursor, arraste o mouse para olhar ou marque **Olhar arrastando o mouse** em Opções. No toque, deslize do lado esquerdo para andar e do direito para olhar. Use o botão de ação quando estiver de frente para um objeto. As dicas no caderno são opcionais. Selecione uma tarefa pendente para acompanhá-la durante a exploração. A planta indica sua posição e a direção do olhar em azul. O ponto vermelho indica o andar de destino. Para examinar uma ampliação com a lupa, clique ou toque na foto. No teclado, mova a lupa com as setas e marque com **E**.
 
 ## Executar a partir do código
 

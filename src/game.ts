@@ -191,7 +191,12 @@ export class Game implements Host {
   }
   if((command==='book'||command==='map')&&!this.busy&&this.s.stage!=='danger'){
    this.lens.close();this.fx('page')
-   void journal(this.ui,command==='map'?'map':'tasks')
+   const state=this.s
+   void journal(this.ui,command==='map'?'map':'tasks').then(ok=>{
+    if(!ok||this.s!==state||!this.active)return
+    this.hud.updateGoal(state,true)
+    this.maybeSave()
+   })
   }
  }
  private handleKey(e:KeyboardEvent){

@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import {existsSync,readFileSync} from 'node:fs'
 import {playRoute} from '../tools/route'
 import {actions,act,reduce,type Script,type Cue} from '../src/simulation/story'
-import {chapter,checklist,chores,current,fresh,go,has,normal,phases,shown,targetId,type State} from '../src/simulation/progress'
+import {chapter,checklist,chores,current,follow,fresh,go,has,normal,phases,shown,targetId,type State} from '../src/simulation/progress'
 import {papers} from '../src/simulation/papers'
 import {voices} from '../src/simulation/voices'
 import {Timeline} from '../src/simulation/timeline'
@@ -218,4 +218,55 @@ test('A ampliação permanece na bancada se Henry interromper a leitura com a lu
  assert.equal(s.stage,'lookup')
  go(s,'quiet')
  assert.equal(shown(s,'print'),false)
+})
+
+test('O caderno acompanha uma rotina escolhida e respeita tarefas feitas fora de ordem',()=>{
+ const s=fresh()
+ assert.equal(targetId(s),'mail')
+ follow(s,'hamper')
+ assert.equal(targetId(s),'hamper')
+ complete(s,actions(s,'sink'))
+ assert.equal(targetId(s),'hamper')
+ complete(s,actions(s,'hamper'))
+ assert.equal(targetId(s),'washer')
+ complete(s,actions(s,'washer'))
+ assert.equal(targetId(s),'mail')
+ follow(s,'washer')
+ assert.equal(targetId(s),'mail')
+ follow(s,'bags')
+ complete(s,actions(s,'bags'))
+ assert.equal(targetId(s),'fridge')
+ complete(s,actions(s,'pantry'))
+ assert.equal(targetId(s),'fridge')
+ complete(s,actions(s,'fridge'))
+ follow(s,'mail')
+ complete(s,actions(s,'mail'))
+ assert.equal(targetId(s),'oldCamera')
+ complete(s,actions(s,'oldCamera'))
+ assert.equal(targetId(s),'clock')
+ complete(s,actions(s,'keepsake'))
+ assert.equal(targetId(s),'sash')
+ complete(s,actions(s,'sash'))
+ assert.equal(s.stage,'cook')
+ assert.equal(targetId(s),'stove')
+})
+
+test('Uma ligação opcional pode ser acompanhada sem tomar o lugar da missão principal',()=>{
+ const s=fresh()
+ go(s,'tune')
+ s.pages.push('file')
+ follow(s,'phone')
+ assert.equal(targetId(s),'phone')
+ assert.equal(checklist(s)[0].id,'radio')
+ complete(s,actions(s,'phone'))
+ assert.equal(s.stage,'tune')
+ assert.equal(targetId(s),'radio')
+ go(s,'supplies')
+ follow(s,'steps')
+ assert.equal(targetId(s),'steps')
+ complete(s,actions(s,'steps'))
+ assert.equal(targetId(s),'bulb')
+ complete(s,actions(s,'bulb'))
+ assert.equal(targetId(s),'highLamp')
+ assert.equal(s.tracked,undefined)
 })

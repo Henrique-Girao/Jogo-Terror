@@ -13,7 +13,7 @@ const controls=[
 ]
 export const controlsPage=()=>`<h2>Como jogar</h2><div class="keys">${controls.map(([key,action])=>`<div><kbd>${key}</kbd><span>${action}</span></div>`).join('')}</div>
  <p class="smallprint">Aproxime-se de um objeto e aponte o centro da tela para ele. Se o mouse estiver livre, arraste para olhar ou use as setas. No toque, deslize à esquerda para andar e à direita para olhar.</p>
- <p class="smallprint">O caderno reúne tarefas, novas pistas e dicas. O jogo salva automaticamente. Use o ícone de disquete no menu principal para transferir partidas.</p>`
+ <p class="smallprint">Escolha uma tarefa no caderno para acompanhar seus próximos passos. O jogo salva automaticamente. Use o ícone de disquete no menu principal para transferir partidas.</p>`
 const credits=`<h2>Créditos</h2><div class="credits"><p class="smallprint">Casa Errada &nbsp; · &nbsp; Edição ${version}</p><h3>Conceito e história original</h3><p>Henrique Girão</p><h3>Roteiro do jogo e desenvolvimento</h3><p>Codex · OpenAI</p><h3>Direção de arte</h3><p>Modelagem procedural, fotografia e ilustrações geradas para Casa Errada com OpenAI</p><h3>Som e vozes</h3><p>Composição e mixagem originais<br>Voz sintética Faber · Piper, português brasileiro</p><h3>Tecnologia</h3><p>Three.js · Rapier · Embree · Meshoptimizer</p><h3>Tipografia</h3><p>Cinzel · Cormorant Garamond · Alegreya<br>Alegreya Sans · IBM Plex Mono · Special Elite · Caveat</p>
  <p class="smallprint">Obra de ficção. Contém situações de tensão, luzes oscilantes e referências a violência e consumo de álcool.</p>
  <details class="notices"><summary>Licenças e atribuições</summary><pre></pre></details></div>`

@@ -67,3 +67,14 @@ test('Opções descartam valores fora das faixas da interface e mantêm a prefer
  assert.equal(readOptions({resolution:40}).resolution,40)
  assert.deepEqual(readOptions(null),defaultSettings)
 })
+
+test('O caderno conserva apenas uma tarefa pendente do capítulo atual',()=>{
+ const s=fresh()
+ const read=(tracked:unknown)=>decodeSave(JSON.stringify({...s,tracked}))?.tracked
+ assert.equal(read('sash'),'sash')
+ assert.equal(read('clock'),undefined)
+ assert.equal(read('visitor'),undefined)
+ assert.equal(read(['mail']),undefined)
+ s.flags.push('sash')
+ assert.equal(read('sash'),undefined)
+})
