@@ -1,12 +1,20 @@
 {
- "compilerOptions": {
-   "target": "ES2022", "useDefineForClassFields": true,
-   "lib": ["ES2022","DOM","DOM.Iterable"],
-   "module": "ESNext", "moduleResolution": "bundler",
-   "types": ["node","vite/client"],
-   "allowImportingTsExtensions": true, "resolveJsonModule": true,
-   "skipLibCheck": true, "noEmit": true, "isolatedModules": true,
-   "strict": true, "noUnusedLocals":true, "noUnusedParameters":true, "allowSyntheticDefaultImports": true
- },
- "include":["src","tools","tests","vite.config.ts","scene-test.ts"]
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node", "vite/client"],
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["src", "tools", "tests", "vite.config.ts", "scene-test.ts"]
 }

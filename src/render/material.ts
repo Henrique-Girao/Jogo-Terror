@@ -3,71 +3,128 @@ import { Beam } from './beam'
 import { WeatherChannel } from './weather'
 import { softwareDevice } from './quality'
 import { getImage } from '../assets'
-import type { Light,Room } from '../world/plan'
-async function texture(key:string) {
- const map=new T.Texture(await getImage(key))
- map.flipY=false
- map.needsUpdate=true
- return map
+import type { Light, Room } from '../world/plan'
+async function texture(key: string) {
+  const map = new T.Texture(await getImage(key))
+  map.flipY = false
+  map.needsUpdate = true
+  return map
 }
-async function layers(keys:string[]){
- const pixels=new Uint8Array(512*512*4*keys.length)
- const c=document.createElement('canvas');c.width=c.height=512
- const ctx=c.getContext('2d',{willReadFrequently:true})!
- const empty=['white','yard','screen','mirror']
- await Promise.all(keys.map(async(key,i)=>{
-   if(empty.includes(key)){pixels.fill(255,i*1048576,(i+1)*1048576);return}
-   const src=await getImage('mats/'+key+'.webp')
-   ctx.drawImage(src,0,0,512,512)
-   pixels.set(ctx.getImageData(0,0,512,512).data,i*1048576)
- }))
- const map=new T.DataArrayTexture(pixels,512,512,keys.length)
- map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipMapLinearFilter;map.generateMipmaps=true
- map.wrapS=map.wrapT=T.RepeatWrapping
- map.anisotropy=softwareDevice()?1:4;map.needsUpdate=true
- return map
+async function layers(keys: string[]) {
+  const pixels = new Uint8Array(512 * 512 * 4 * keys.length)
+  const c = document.createElement('canvas')
+  c.width = c.height = 512
+  const ctx = c.getContext('2d', { willReadFrequently: true })!
+  const empty = ['white', 'yard', 'screen', 'mirror']
+  await Promise.all(
+    keys.map(async (key, i) => {
+      if (empty.includes(key)) {
+        pixels.fill(255, i * 1048576, (i + 1) * 1048576)
+        return
+      }
+      const src = await getImage('mats/' + key + '.webp')
+      ctx.drawImage(src, 0, 0, 512, 512)
+      pixels.set(ctx.getImageData(0, 0, 512, 512).data, i * 1048576)
+    }),
+  )
+  const map = new T.DataArrayTexture(pixels, 512, 512, keys.length)
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipMapLinearFilter
+  map.generateMipmaps = true
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.anisotropy = softwareDevice() ? 1 : 4
+  map.needsUpdate = true
+  return map
 }
-export async function materials(keys:string[], lights:Light[]){
- const [albedo,lightmap,street,mask]=await Promise.all([layers(keys),texture('house/luz.webp'),texture('art/rua.webp'),texture('house/abajures.webp')])
- // Baked reflected views avoid a recursive render pass for oxidized, soft mirrors.
- const reflected=new Map<string,T.Texture>()
- await Promise.all(['attic','bath','master','wc'].map(async id=>{
-  const img=await texture('art/mirror-'+id+'.webp')
-  reflected.set(id,img)
- }))
- for(const tex of [lightmap,mask]){tex.minFilter=T.LinearFilter;tex.generateMipmaps=false}
- const tv=new WeatherChannel(),beam=new Beam()
- const uniforms={
-  uMap:{value:albedo},uLight:{value:lightmap},uMask:{value:mask},uWorld:{value:street},uWeather:{value:tv.texture},
-  uBulb:{value:new T.Vector4(0,0,0,0)},
-  uTime:{value:0},uDay:{value:1},uStorm:{value:0},uPower:{value:1},uBlue:{value:0}, uBright:{value:1},
-  uFlash:{value:0},...beam.uniforms,uAim:{value:0},uSignal:{value:0},uMist:{value:0},
-  uRes:{value:new T.Vector2()},uMapYard:{value:keys.indexOf('yard')},uScreen:{value:keys.indexOf('screen')},
-  uMirror:{value:keys.indexOf('mirror')},uDarkroom:{value:0},
-  uInFrame:{value:keys.indexOf('p6')},uRainTime:{value:0}
- }
- const rooms=new Map<string,T.ShaderMaterial>()
- const switches=new Map<string,string[]>()
- function create(room:Room, bulb?:string) {
-  const id=room+(bulb??'')
-  if(rooms.has(id))return rooms.get(id)!
-  const localLights=lights.filter(l=>l.room===room).sort((a,b)=>b.strength-a.strength).slice(0,6)
-  // Keep the authored order in lockstep with the two channels of the bake.
-  const lamps=lights.filter(l=>l.room===room&&l.bulb)
-  switches.set(id,lamps.map(l=>l.bulb!))
-  function source(l?:Light){
-   return l?new T.Vector4(...l.at,localLights.indexOf(l)):new T.Vector4(0,-99,0,-1)
+export async function materials(keys: string[], lights: Light[]) {
+  const [albedo, lightmap, street, mask] = await Promise.all([
+    layers(keys),
+    texture('house/luz.webp'),
+    texture('art/rua.webp'),
+    texture('house/abajures.webp'),
+  ])
+  // Baked reflected views avoid a recursive render pass for oxidized, soft mirrors.
+  const reflected = new Map<string, T.Texture>()
+  await Promise.all(
+    ['attic', 'bath', 'master', 'wc'].map(async (id) => {
+      const img = await texture('art/mirror-' + id + '.webp')
+      reflected.set(id, img)
+    }),
+  )
+  for (const tex of [lightmap, mask]) {
+    tex.minFilter = T.LinearFilter
+    tex.generateMipmaps = false
   }
-  const positions=Array.from({length:6},(_,i)=>{
-   const l=localLights[i]
-   return l?new T.Vector4(...l.at,l.sky?-l.strength:l.strength):new T.Vector4(0,0,0,0)
-  })
-  const m=new T.ShaderMaterial({
-   glslVersion:T.GLSL3,
-   side:T.FrontSide,
-   defines:{...(room==='living'?{LIVING_CRT:1}:{}),...(softwareDevice()?{MOBILE_LITE:1}:{}),...(room==='hall'?{HOUSE_PORTRAIT:keys.indexOf('p6')}:{})},
-   uniforms:{...uniforms,uReflection:{value:reflected.get(room)??street},uRoom:{value:1},uLamps:{value:new T.Vector2(1,1)},uLampA:{value:source(lamps[0])},uLampB:{value:source(lamps[1])},uEmit:{value:1},uSources:{value:positions},uRed:{value:room==='darkroom'?1:0}},
-   vertexShader:`
+  const tv = new WeatherChannel(),
+    beam = new Beam()
+  const uniforms = {
+    uMap: { value: albedo },
+    uLight: { value: lightmap },
+    uMask: { value: mask },
+    uWorld: { value: street },
+    uWeather: { value: tv.texture },
+    uBulb: { value: new T.Vector4(0, 0, 0, 0) },
+    uTime: { value: 0 },
+    uDay: { value: 1 },
+    uStorm: { value: 0 },
+    uPower: { value: 1 },
+    uBlue: { value: 0 },
+    uBright: { value: 1 },
+    uFlash: { value: 0 },
+    ...beam.uniforms,
+    uAim: { value: 0 },
+    uSignal: { value: 0 },
+    uMist: { value: 0 },
+    uRes: { value: new T.Vector2() },
+    uMapYard: { value: keys.indexOf('yard') },
+    uScreen: { value: keys.indexOf('screen') },
+    uMirror: { value: keys.indexOf('mirror') },
+    uDarkroom: { value: 0 },
+    uInFrame: { value: keys.indexOf('p6') },
+    uRainTime: { value: 0 },
+  }
+  const rooms = new Map<string, T.ShaderMaterial>()
+  const switches = new Map<string, string[]>()
+  function create(room: Room, bulb?: string) {
+    const id = room + (bulb ?? '')
+    if (rooms.has(id)) return rooms.get(id)!
+    const localLights = lights
+      .filter((l) => l.room === room)
+      .sort((a, b) => b.strength - a.strength)
+      .slice(0, 6)
+    // Keep the authored order in lockstep with the two channels of the bake.
+    const lamps = lights.filter((l) => l.room === room && l.bulb)
+    switches.set(
+      id,
+      lamps.map((l) => l.bulb!),
+    )
+    function source(l?: Light) {
+      return l ? new T.Vector4(...l.at, localLights.indexOf(l)) : new T.Vector4(0, -99, 0, -1)
+    }
+    const positions = Array.from({ length: 6 }, (_, i) => {
+      const l = localLights[i]
+      return l ? new T.Vector4(...l.at, l.sky ? -l.strength : l.strength) : new T.Vector4(0, 0, 0, 0)
+    })
+    const m = new T.ShaderMaterial({
+      glslVersion: T.GLSL3,
+      side: T.FrontSide,
+      defines: {
+        ...(room === 'living' ? { LIVING_CRT: 1 } : {}),
+        ...(softwareDevice() ? { MOBILE_LITE: 1 } : {}),
+        ...(room === 'hall' ? { HOUSE_PORTRAIT: keys.indexOf('p6') } : {}),
+      },
+      uniforms: {
+        ...uniforms,
+        uReflection: { value: reflected.get(room) ?? street },
+        uRoom: { value: 1 },
+        uLamps: { value: new T.Vector2(1, 1) },
+        uLampA: { value: source(lamps[0]) },
+        uLampB: { value: source(lamps[1]) },
+        uEmit: { value: 1 },
+        uSources: { value: positions },
+        uRed: { value: room === 'darkroom' ? 1 : 0 },
+      },
+      vertexShader: `
     uniform float uInFrame;
     in vec2 uv1;
     in vec4 _tint;
@@ -96,7 +153,7 @@ export async function materials(keys:string[], lights:Light[]){
       gl_Position=projectionMatrix*viewMatrix*world;
     }
    `,
-   fragmentShader:`
+      fragmentShader: `
     precision highp sampler2DArray;
     in vec4 pigment;
     in vec4 props;
@@ -306,10 +363,18 @@ export async function materials(keys:string[], lights:Light[]){
       #endif
       outColor=vec4(color,1.);
     }
-   `})
-  rooms.set(id,m)
-  return m
- }
- return {uniforms,create,rooms,switches,tv,beam,prints:{family:keys.indexOf('p6'),visitor:keys.indexOf('face')}}
+   `,
+    })
+    rooms.set(id, m)
+    return m
+  }
+  return {
+    uniforms,
+    create,
+    rooms,
+    switches,
+    tv,
+    beam,
+    prints: { family: keys.indexOf('p6'), visitor: keys.indexOf('face') },
+  }
 }
-

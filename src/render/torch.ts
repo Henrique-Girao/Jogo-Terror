@@ -4,12 +4,14 @@ import { torchModel } from './torch-model'
 // Close-range 50 degree lens. The fixed near-field perspective keeps the prop
 // in the lower right as the player adjusts the main camera's field of view.
 export class Torch {
- private scene=new T.Scene()
- private camera=new T.PerspectiveCamera(50,1,1,84)
- private light={value:new T.Vector4()}
- private held=new T.Mesh(torchModel(),new T.ShaderMaterial({
-  uniforms:{light:this.light},
-  vertexShader:`
+  private scene = new T.Scene()
+  private camera = new T.PerspectiveCamera(50, 1, 1, 84)
+  private light = { value: new T.Vector4() }
+  private held = new T.Mesh(
+    torchModel(),
+    new T.ShaderMaterial({
+      uniforms: { light: this.light },
+      vertexShader: `
    attribute vec4 finish;
    varying vec4 pigment;
    varying vec3 n,eye,pos;
@@ -21,7 +23,7 @@ export class Torch {
     eye=-v.xyz;
     gl_Position=projectionMatrix*v;
    }`,
-  fragmentShader:`
+      fragmentShader: `
    varying vec4 pigment;
    varying vec3 n,eye,pos;
    uniform vec4 light;
@@ -76,23 +78,43 @@ export class Torch {
     col*=.88*light.w;
     col=col/(vec3(1.)+col);
     gl_FragColor=vec4(pow(col,vec3(.49)),1.);
-   }`
- }))
- constructor(){this.scene.add(this.held)}
- draw(renderer:T.WebGLRenderer,aspect:number,raised:number,room:number,day:number,red:number,bright:number,
-      horizontal=0,vertical=0,bank=0){
-  if(raised<.035)return
-  if(this.camera.aspect!==aspect){this.camera.aspect=aspect;this.camera.updateProjectionMatrix()}
-  this.light.value.set(room,day,red,bright)
-  const lower=(1-raised)
-  const scale=Math.min(1,.59+aspect*.32)
-  this.held.scale.setScalar(scale)
-  this.held.position.set(9.85*Math.min(2.65,aspect)+horizontal,-17.89-lower*19+vertical,-51.7)
-  this.held.rotation.set(-.104+lower*.21,.125+bank,.39-bank*1.4,'YXZ')
-  const old=renderer.autoClear
-  renderer.autoClear=false
-  renderer.clearDepth()
-  renderer.render(this.scene,this.camera)
-  renderer.autoClear=old
- }
+   }`,
+    }),
+  )
+  constructor() {
+    this.scene.add(this.held)
+  }
+  draw(
+    renderer: T.WebGLRenderer,
+    aspect: number,
+    raised: number,
+    room: number,
+    day: number,
+    red: number,
+    bright: number,
+    horizontal = 0,
+    vertical = 0,
+    bank = 0,
+  ) {
+    if (raised < 0.035) return
+    if (this.camera.aspect !== aspect) {
+      this.camera.aspect = aspect
+      this.camera.updateProjectionMatrix()
+    }
+    this.light.value.set(room, day, red, bright)
+    const lower = 1 - raised
+    const scale = Math.min(1, 0.59 + aspect * 0.32)
+    this.held.scale.setScalar(scale)
+    this.held.position.set(
+      9.85 * Math.min(2.65, aspect) + horizontal,
+      -17.89 - lower * 19 + vertical,
+      -51.7,
+    )
+    this.held.rotation.set(-0.104 + lower * 0.21, 0.125 + bank, 0.39 - bank * 1.4, 'YXZ')
+    const old = renderer.autoClear
+    renderer.autoClear = false
+    renderer.clearDepth()
+    renderer.render(this.scene, this.camera)
+    renderer.autoClear = old
+  }
 }
