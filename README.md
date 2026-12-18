@@ -11,6 +11,7 @@ Jogo de terror psicológico em primeira pessoa, em português brasileiro, para u
 | O hall de entrada | A cozinha |
 | --- | --- |
 | ![Relógio, aparador e escadaria](docs/imagens/hall.jpg) | ![A cozinha ao entardecer](docs/imagens/cozinha.jpg) |
+| ![O relógio pelo visor da câmera instantânea](docs/imagens/visor.jpg) | ![O rádio de Henry sintonizado em 93,1 FM](docs/imagens/radio.jpg) |
 
 ## Jogar
 

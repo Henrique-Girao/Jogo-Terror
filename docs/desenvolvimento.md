@@ -27,6 +27,8 @@ npm test
 npm run test:game -- --portable
 ```
 
+Use `npm run format:check` para verificar o estilo do TypeScript, dos scripts de teste e da interface. O comando `npm run format` aplica a formatação do projeto. A checagem de tipos inclui os módulos auxiliares de desenvolvimento.
+
 O teste de percurso em `tools/route.ts` calcula caminhos no espaço de colisão, atravessa cada trecho com o controlador de Rapier e testa a linha de visão do objeto. O teste de navegador em `tools/campaign.mjs` usa os pontos validados para posicionar o jogador. A interação, as escolhas, as atividades, os diálogos e as transições ocorrem no próprio jogo. É um percurso automatizado que avança falas. Seu tempo de execução não mede a duração da campanha.
 
 Com `npm run dev` na porta 3000 é possível rodar verificações separadas.
