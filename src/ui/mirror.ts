@@ -1,5 +1,5 @@
-import {asset} from '../assets'
-import {action,type PuzzleFn} from './device'
+import { asset } from '../assets'
+import { action,type PuzzleFn } from './device'
 
 /** The layer the player can wipe sits above the marks on the back of the silvering. */
 export const mist:PuzzleFn=d=>{

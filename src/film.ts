@@ -1,8 +1,8 @@
-import type {Game} from './game'
-import {getImage} from './assets'
-import {el,moth} from './ui/icon'
-import type {Voice} from './simulation/voices'
-import type {Vec} from './world/plan'
+import type { Game } from './game'
+import { getImage } from './assets'
+import { el,moth } from './ui/icon'
+import type { Voice } from './simulation/voices'
+import type { Vec } from './world/plan'
 
 interface Memory {image:number|string;seconds:number;line?:string;spoken?:Voice;sound?:string;level?:number}
 const sequence:Memory[]=[
@@ -50,7 +50,7 @@ export async function fall(g:Game){
  w.socket=1
  if(!await g.wait(.91))return false
  g.fx('creak')
- if(!await g.wait(.65,(v,t)=>{
+ if(!await g.wait(.65,v=>{
   const a=v*v
   w.camera={eye:[cam.eye[0]-.047*a,cam.eye[1]-.26*a,cam.eye[2]+.18*v],pitch:cam.pitch+.24*a,yaw:cam.yaw+.18*a,roll:-.31*a*motion,fov:57+v*9}
  }))return false

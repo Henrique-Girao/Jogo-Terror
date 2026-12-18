@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {torchModel} from './torch-model'
+import { torchModel } from './torch-model'
 
 // Close-range 50 degree lens. The fixed near-field perspective keeps the prop
 // in the lower right as the player adjusts the main camera's field of view.

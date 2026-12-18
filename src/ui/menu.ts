@@ -1,11 +1,11 @@
 import notices from '../third-party.txt?raw'
-import {version} from '../../package.json'
-import {asset} from '../assets'
-import {description,exportGame,importGame,transferPage} from './transfer'
-import {chapter,chapterLabels,type State} from '../simulation/progress'
-import {LightTable} from './light-table'
-import {hasEnded,restore,storeSettings,complete,persist,type Settings} from '../simulation/save'
-import {icon,el,small,arrow,rule,moth} from './icon'
+import { version } from '../../package.json'
+import { asset } from '../assets'
+import { description,exportGame,importGame,transferPage } from './transfer'
+import { chapter,chapterLabels,type State } from '../simulation/progress'
+import { LightTable } from './light-table'
+import { hasEnded,restore,storeSettings,complete,persist,type Settings } from '../simulation/save'
+import { icon,el,small,arrow,rule,moth } from './icon'
 const choices=(a:string[][])=>`<nav class="choices" aria-label="Menu">${a.map(([id,title],i)=>`<button type="button" class="choice${i===0?' chosen':''}" data-action="${id}"><i></i><span>${title}</span><i></i></button>`).join('')}</nav>`
 const brand=`<h1 class="brand"><span>Casa</span><span>Errada</span></h1>`
 const controls=[

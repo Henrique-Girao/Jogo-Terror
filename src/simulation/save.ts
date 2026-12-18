@@ -1,6 +1,6 @@
-import {fresh,phases,follow,type State,type Snapshot,type Phase} from './progress'
-import {roomNames,portableLamps,grade,defaultPose,type Room,type Vec} from '../world/plan'
-import {papers} from './papers'
+import { fresh,phases,follow,type State,type Snapshot,type Phase } from './progress'
+import { roomNames,portableLamps,grade,defaultPose,type Room,type Vec } from '../world/plan'
+import { papers } from './papers'
 
 const saveKey='casa-errada/campanha-v1',configKey='casa-errada/opcoes-v1',endingKey='casa-errada/desfecho'
 export const fileLimit=8*1024*1024

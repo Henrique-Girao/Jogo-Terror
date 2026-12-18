@@ -1,13 +1,13 @@
-import {test} from 'node:test'
-import {strict as assert} from 'node:assert'
-import {existsSync,readFileSync} from 'node:fs'
-import {playRoute} from '../tools/route'
-import {actions,act,reduce,type Script,type Cue} from '../src/simulation/story'
-import {chapter,checklist,chores,current,follow,fresh,go,has,normal,phases,shown,targetId,type State} from '../src/simulation/progress'
-import {papers} from '../src/simulation/papers'
-import {voices} from '../src/simulation/voices'
-import {Timeline} from '../src/simulation/timeline'
-import type {House} from '../src/world/plan'
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { existsSync,readFileSync } from 'node:fs'
+import { playRoute } from '../tools/route'
+import { actions,act,reduce,type Script,type Cue } from '../src/simulation/story'
+import { chapter,checklist,chores,current,follow,fresh,go,has,normal,phases,shown,targetId,type State } from '../src/simulation/progress'
+import { papers } from '../src/simulation/papers'
+import { voices } from '../src/simulation/voices'
+import { Timeline } from '../src/simulation/timeline'
+import type { House } from '../src/world/plan'
 
 const house:House=JSON.parse(readFileSync('public/house/planta.json','utf8'))
 function complete(s:State,list:Script,option=0) {

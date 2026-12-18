@@ -39,7 +39,7 @@ export function grade(x:number, y:number, z:number) {
  return levels[floorIndex(y)]
 }
 export function relative(pos:Vec,move:Move,t:number):Vec{
- const [u,v,w]=move.at, [x,y,z]=pos
+ const [u,,w]=move.at, [x,y,z]=pos
  const a=(move.rotate?.[1]||0)*t, c=Math.cos(a),s=Math.sin(a)
  const [dx,dy,dz]=move.shift??[0,0,0]
  return [u+(x-u)*c+(z-w)*s+dx*t,y+dy*t,w+(z-w)*c-(x-u)*s+dz*t]

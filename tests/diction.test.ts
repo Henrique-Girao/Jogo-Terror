@@ -1,6 +1,6 @@
-import {test} from 'node:test'
-import {strict as assert} from 'node:assert'
-import {diction,syllable} from '../src/simulation/diction'
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { diction,syllable } from '../src/simulation/diction'
 test('A articulação acompanha as falas em qualquer taxa de amostragem e fecha nas pausas',()=>{
  for(const rate of [22050,44100,48000]){
   const signal=Float32Array.from({length:rate*2},(_,i)=>{

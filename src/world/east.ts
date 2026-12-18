@@ -1,7 +1,6 @@
-import {PI,Q,TAU, mat, paint, wood, walnut, coffee, pine, oak, plank, gilt, bright, steel, bronze, black, porcelain, milk, dark, cream, green, floral, brick, linoleum, stone, ceiling, rug, textile, vertical, unshadow, emissive, pic, setRoom, section, group, detail, noCast, moving, variant, solid, use, look, light, day, box, block, panel, rounded, cyl, ring, ball, spindle, bar, wire, fabric, rand, pick, type M, type Finish} from './build'
-import {type Room,type Vec} from './plan'
-import {room,hallStyle,common,kitchen,basement,upstairs,bathStyle,win,door,passage,arch,exitDoor,gap,divider,raised,fixture,wallSwitch,stairsHole,buildStairs,surface} from './architecture'
-import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,leg,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
+import { PI,Q,TAU,mat,wood,walnut,coffee,gilt,steel,bronze,black,porcelain,milk,cream,textile,vertical,emissive,pic,setRoom,group,variant,solid,use,light,box,block,panel,rounded,cyl,ring,ball,spindle,bar,wire } from './build'
+import { room,hallStyle,bathStyle,win,door,passage,arch,divider,raised,fixture,wallSwitch } from './architecture'
+import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
 export function washstand(x:number,z:number,yaw:number,w:number){
  group(x,0,z,yaw,()=>{
   block('#d6c4a4',0,.432,-.035,w-.073,.814,.446)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type {Vec} from '../world/plan'
+import type { Vec } from '../world/plan'
 
 // The prop is modelled in centimetres, starting at the glass and working
 // back towards the viewer. Bake the shaped parts into a single draw.

@@ -1,16 +1,16 @@
 import * as T from 'three'
-import {Torch} from './torch'
-import {View} from './view'
-import {SoftwareSampling} from './sampling'
-import {softwareDevice} from './quality'
-import {Visitor} from './visitor'
-import {Walk,actual,viewpoint,direction,dist,aim,type Motion} from '../simulation/walk'
-import {chores,has,householdTime,displacedPortrait,between,normal,weatherBroadcast,until,since,shown,targetId,usable,type State} from '../simulation/progress'
-import type {Settings} from '../simulation/save'
-import type {Soundtrack} from '../simulation/audio'
-import type {Controller} from '../ui/input'
-import type {Hud} from '../ui/hud'
-import {type Vec,type Room,type Focus,levels} from '../world/plan'
+import { Torch } from './torch'
+import { View } from './view'
+import { SoftwareSampling } from './sampling'
+import { softwareDevice } from './quality'
+import { Visitor } from './visitor'
+import { Walk,actual,viewpoint,direction,dist,aim,type Motion } from '../simulation/walk'
+import { chores,has,householdTime,displacedPortrait,between,normal,weatherBroadcast,since,shown,targetId,usable,type State } from '../simulation/progress'
+import type { Settings } from '../simulation/save'
+import type { Soundtrack } from '../simulation/audio'
+import type { Controller } from '../ui/input'
+import type { Hud } from '../ui/hud'
+import { type Vec,type Room,type Focus } from '../world/plan'
 
 type Frame={eye:Vec;yaw:number;pitch:number;roll?:number;fov?:number}
 const {lerp,clamp}=T.MathUtils
@@ -18,7 +18,6 @@ const approach=(v:number,t:number,rate:number,dt:number)=>lerp(v,t,1-Math.exp(-r
 export const arrival:Vec=[-.568,0,3.71]
 const talkingPoint:Focus={id:'visitor',kind:'story',room:'hall',at:[arrival[0],1.17,arrival[2]],size:[.66,2.18,.4],radius:5.87,yaw:0}
 export const guestReady=(s:State)=>s.stage==='encounter'||s.stage==='declare'
-const mirrorPoint:Vec=[.08,3.1,4.33]
 const clockRate=Math.PI/30
 
 export class HouseRuntime{
@@ -45,10 +44,8 @@ export class HouseRuntime{
  time=0
  headSway=0
  private pos=new T.Vector3()
- private vy=0
  private stride=0
  private speed=0
- private drift=0
  private oldYaw=0
  private stepCounter=.17
  private torch=new Torch()
@@ -104,7 +101,7 @@ export class HouseRuntime{
   this.flash=Number(s.flash)
   this.lastRaised=false
   this.target=undefined
-  this.height=1.609;this.headBob=this.headSway=this.vy=this.stride=this.speed=this.drift=0
+  this.height=1.609;this.headBob=this.headSway=this.stride=this.speed=0
   this.oldYaw=s.pose.yaw;this.room=this.walk.room(s.pose.at);this.fov=this.cfg.fov
   this.furnish(1,true);this.light(1,true);this.updateCamera(.5,true)
  }

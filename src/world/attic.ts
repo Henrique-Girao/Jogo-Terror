@@ -1,8 +1,7 @@
-import {PI,Q,TAU, mat, paint, wood, walnut, coffee, pine, oak, plank, gilt, bright, steel, bronze, black, porcelain, milk, dark, cream, green, floral, brick, linoleum, stone, ceiling, rug, textile, vertical, unshadow, emissive, pic, setRoom, section, group, detail, noCast, moving, variant, solid, use, look, light, day, box, block, panel, rounded, cyl, ring, ball, spindle, bar, wire, fabric, rand, pick, type M, type Finish} from './build'
-import {type Room,type Vec} from './plan'
-import {room,hallStyle,common,kitchen,basement,upstairs,bathStyle,win,door,passage,arch,exitDoor,gap,divider,raised,fixture,wallSwitch,stairsHole,buildStairs,surface} from './architecture'
-import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,leg,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
-import {camera} from './east'
+import { PI,Q,TAU,mat,paint,wood,walnut,coffee,oak,plank,gilt,bright,bronze,black,dark,textile,vertical,pic,group,detail,moving,variant,solid,use,box,block,panel,rounded,cyl,ball,fabric,rand } from './build'
+import { room,win,fixture,wallSwitch,stairsHole } from './architecture'
+import { carpet,frame,lamp,table,papers,note,crate,chair } from './furniture'
+import { camera } from './east'
 function boxes(x:number,z:number,n:number,angle=0,scale=1){
  group(x,0,z,angle,()=>{
   for(let i=0;i<n;i++){

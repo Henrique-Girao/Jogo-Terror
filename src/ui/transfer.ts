@@ -1,6 +1,6 @@
-import {chapter,chapterLabels,householdTime,type State} from '../simulation/progress'
-import {decodeSave,fileLimit,temporaryProgress} from '../simulation/save'
-import {icon} from './icon'
+import { chapter,chapterLabels,householdTime,type State } from '../simulation/progress'
+import { decodeSave,fileLimit,temporaryProgress } from '../simulation/save'
+import { icon } from './icon'
 
 export function description(s:State) {
  const time=new Date(s.date).toLocaleString('pt-BR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})

@@ -1,10 +1,9 @@
-import {PI,Q,TAU, mat, paint, wood, walnut, coffee, pine, oak, plank, gilt, bright, steel, bronze, black, porcelain, milk, dark, cream, green, floral, brick, linoleum, stone, ceiling, rug, textile, vertical, unshadow, emissive, pic, setRoom, section, group, detail, noCast, moving, variant, solid, use, look, light, day, box, block, panel, rounded, cyl, ring, ball, spindle, bar, wire, fabric, rand, pick, type M, type Finish} from './build'
-import {type Room,type Vec} from './plan'
-import {room,hallStyle,common,kitchen,basement,upstairs,bathStyle,win,door,passage,arch,exitDoor,gap,divider,raised,fixture,wallSwitch,stairsHole,buildStairs,surface} from './architecture'
-import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,leg,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
-import {cushion,recorder} from './living'
-import {washstand,toilet,camera} from './east'
-import {stool} from './basement'
+import { PI,Q,TAU,mat,paint,wood,walnut,coffee,oak,gilt,steel,bronze,black,porcelain,milk,cream,green,floral,textile,vertical,emissive,pic,section,group,moving,variant,solid,use,box,panel,rounded,cyl,ring,ball,spindle,bar,wire,fabric,rand,pick,type M } from './build'
+import { room,hallStyle,upstairs,bathStyle,win,door,passage,raised,fixture,wallSwitch,stairsHole,buildStairs } from './architecture'
+import { carpet,frame,snapshot,lamp,flowers,plant,pull,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
+import { cushion } from './living'
+import { washstand,toilet,camera } from './east'
+import { stool } from './basement'
 function wardrobe(x:number,z:number,yaw:number,id:string,coat=false){
  group(x,0,z,yaw,()=>{
   solid(0,1.126,0,1.771,2.231,.694)

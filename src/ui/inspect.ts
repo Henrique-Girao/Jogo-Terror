@@ -1,5 +1,5 @@
-import {marks} from './proof'
-import {dragToRead,readingKey} from './reading'
+import { marks } from './proof'
+import { dragToRead,readingKey } from './reading'
 import { asset } from '../assets'
 import { papers } from '../simulation/papers'
 import { icon } from './icon'

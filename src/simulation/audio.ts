@@ -1,11 +1,11 @@
-import {getBytes} from '../assets'
-import {frequencies,reception,type Reception,type Transmission} from './radio'
-import {diction,syllable} from './diction'
-import {voices,type Voice} from './voices'
-import {between,has,normal,weatherBroadcast,since,until,type State} from './progress'
-import type {Settings} from './save'
-import type {Fx} from './story'
-import type {Vec,Room} from '../world/plan'
+import { getBytes } from '../assets'
+import { frequencies,reception,type Reception,type Transmission } from './radio'
+import { diction,syllable } from './diction'
+import { voices,type Voice } from './voices'
+import { between,has,normal,weatherBroadcast,since,until,type State } from './progress'
+import type { Settings } from './save'
+import type { Fx } from './story'
+import type { Vec,Room } from '../world/plan'
 
 const foley=('answer appear beat beep blackout breathe busy chime click coast creak dial dread drop dryer flash floor forecast fridge hang hard0 hard1 hard2 hard3 hum impact knock latch letter machine near night open page pipe pour rain reverse ring rustle safe snap snow soft0 soft1 soft2 soft3 static steps stool switch theme thunder tick tray vanish wash water wind wood0 wood1 wood2 wood3 zip').split(' ').concat(Object.keys(frequencies))
 const broadcasts=Object.keys(frequencies) as Transmission[]

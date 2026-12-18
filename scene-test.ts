@@ -1,6 +1,6 @@
-import {Torch} from './src/render/torch'
-import {Visitor} from './src/render/visitor'
-import {View} from './src/render/view'
+import { Torch } from './src/render/torch'
+import { Visitor } from './src/render/visitor'
+import { View } from './src/render/view'
 const v=new View(document.querySelector('canvas')!)
 ;(async()=>{
  await v.load()

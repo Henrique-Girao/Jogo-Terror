@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {Beam} from './beam'
-import {WeatherChannel} from './weather'
+import { Beam } from './beam'
+import { WeatherChannel } from './weather'
 import { softwareDevice } from './quality'
 import { getImage } from '../assets'
-import type {Light, Room} from '../world/plan'
+import type { Light,Room } from '../world/plan'
 async function texture(key:string) {
  const map=new T.Texture(await getImage(key))
  map.flipY=false

@@ -1,7 +1,7 @@
-import {asset} from '../assets'
-import {btn,numKeys} from './panel'
-import {icon,pad} from './icon'
-import {screws,dial,wheel,action,repeat,clamp,wrap,type PuzzleFn} from './device'
+import { asset } from '../assets'
+import { btn,numKeys } from './panel'
+import { icon,pad } from './icon'
+import { screws,wheel,action,repeat,clamp,wrap,type PuzzleFn } from './device'
 
 const tabs=(name:string,labels:string[],active:number)=>'<nav class="catalog-tabs">'+labels.map((v,i)=>btn(name+i,v,i===active?'active':'')).join('')+'</nav>'
 const months=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ']

@@ -1,4 +1,4 @@
-import {defaultPose,type Room,type Focus} from '../world/plan'
+import { defaultPose,type Room,type Focus } from '../world/plan'
 export const phases=[
  'home','cook','meal','ring','stopped','wind','drip','signal','portrait','blackout','encounter',
  'archive','desk','expose','lookup','callBar','coat','danger','attic','listen','knock',

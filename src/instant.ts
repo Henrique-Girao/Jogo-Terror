@@ -1,9 +1,9 @@
 import * as T from 'three'
-import type {Game} from './game'
-import {inspectPhoto} from './ui/album'
-import {el,icon,pad} from './ui/icon'
-import {has,householdTime,type Snapshot} from './simulation/progress'
-import type {Vec} from './world/plan'
+import type { Game } from './game'
+import { inspectPhoto } from './ui/album'
+import { el,icon,pad } from './ui/icon'
+import { has,householdTime,type Snapshot } from './simulation/progress'
+import type { Vec } from './world/plan'
 
 function crop(){
  const h=Math.min(innerHeight*.716,innerWidth*.654)

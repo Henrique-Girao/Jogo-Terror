@@ -1,7 +1,6 @@
-import {PI,Q,TAU, mat, paint, wood, walnut, coffee, pine, oak, plank, gilt, bright, steel, bronze, black, porcelain, milk, dark, cream, green, floral, brick, linoleum, stone, ceiling, rug, textile, vertical, unshadow, emissive, pic, setRoom, section, group, detail, noCast, moving, variant, solid, use, look, light, day, box, block, panel, rounded, cyl, ring, ball, spindle, bar, wire, fabric, rand, pick, type M, type Finish} from './build'
-import {type Room,type Vec} from './plan'
-import {room,hallStyle,common,kitchen,basement,upstairs,bathStyle,win,door,passage,arch,exitDoor,gap,divider,raised,fixture,wallSwitch,stairsHole,buildStairs,surface} from './architecture'
-import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,leg,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
+import { PI,Q,mat,paint,wood,walnut,coffee,gilt,steel,bronze,black,porcelain,milk,dark,floral,textile,emissive,pic,group,variant,solid,use,box,panel,rounded,cyl,ring,ball,bar,wire,fabric,pick,type M } from './build'
+import { room,common,win,arch,fixture,wallSwitch } from './architecture'
+import { carpet,frame,snapshot,lamp,plant,leg,table,chest,book,note,mug,rad } from './furniture'
 
 export function cushion(m:M,x:number,y:number,z:number,w:number,h:number,d:number,pitch=0,roll=0){
  group(x,y,z,[pitch,0,roll],()=>{
@@ -64,7 +63,7 @@ function crt(){
  ball(black,0,1.362,-.134,.105,.038,.066)
  use('tv',0,.978,.046,1.137,.871,.747,{radius:2.456})
 }
-export function recorder(id:string,scale=1,portable=false){
+export function recorder(id:string,scale=1){
  const m=mat('#443d35',undefined,undefined,.47)
  group(0,0,0,0,()=>{
   rounded(m,0,.166,0,.797,.334,.248,.018)

@@ -1,10 +1,10 @@
-import {asset,getImage} from '../assets'
-import {btn,numKeys} from './panel'
-import {screws,dial,range,action,repeat,clamp,type PuzzleFn} from './device'
-import {canRingEvan,addPage} from '../simulation/progress'
-import {reception,frequencies} from '../simulation/radio'
-import {type Voice} from '../simulation/voices'
-import {icon} from './icon'
+import { getImage } from '../assets'
+import { btn,numKeys } from './panel'
+import { screws,dial,range,action,repeat,clamp,type PuzzleFn } from './device'
+import { canRingEvan,addPage } from '../simulation/progress'
+import { reception,frequencies } from '../simulation/radio'
+import { type Voice } from '../simulation/voices'
+import { icon } from './icon'
 
 export const screen:PuzzleFn=d=>{
  d.setup('O televisor','Gire o seletor de canais. Alguma coisa está tentando entrar no ar.','Procure o canal 6. Ajuste a estabilidade em 7 para segurar a imagem e desligue o aparelho.')
@@ -281,7 +281,7 @@ export const tape:PuzzleFn=d=>{
    <span class="counter">${[...counter].map(c=>`<i>${c}</i>`).join('')}</span></div>
    <div class="deck-middle">
     ${btn('insert',inserted?`<div class="cassette-body"><b>${side?'B':'A'}</b><p>${side?'Voltar até 017':'Salão, depois da meia-noite'}</p><i class="reel"></i><i class="reel"></i></div>`:'<span>Encaixar a fita</span>','deck-door',!inserted,playing)}
-    <aside><div class="leds">${repeat(12,i=>'<i></i>')}</div>
+    <aside><div class="leds">${repeat(12,()=>'<i></i>')}</div>
     ${btn('flip','Virar a fita','metal-key',false,!inserted||playing)}
     </aside></div>
     <div class="deck-keys">

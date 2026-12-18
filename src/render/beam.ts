@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {softwareDevice} from './quality'
+import { softwareDevice } from './quality'
 
 /** The flashlight sits to the right and below the eye. A separate, narrow
  * depth pass from this position keeps the beam behind nearby obstacles.

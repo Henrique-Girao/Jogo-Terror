@@ -1,8 +1,8 @@
-import {has,current,chapter,chapterLabels,householdTime,type State} from '../simulation/progress'
-import {roomNames,type Room} from '../world/plan'
-import type {Settings} from '../simulation/save'
-import {el,icon,moth} from './icon'
-import type {Controller,InputKind} from './input'
+import { has,current,chapter,chapterLabels,householdTime,type State } from '../simulation/progress'
+import { roomNames,type Room } from '../world/plan'
+import type { Settings } from '../simulation/save'
+import { el,icon } from './icon'
+import type { Controller,InputKind } from './input'
 
 export class Hud{
  root=el('#hud')

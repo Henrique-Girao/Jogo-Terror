@@ -1,10 +1,10 @@
-import {test} from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync} from 'node:fs'
-import {frequencies,reception} from '../src/simulation/radio'
-import {addPage,fresh,go} from '../src/simulation/progress'
-import {actions} from '../src/simulation/story'
-import {decodeSave} from '../src/simulation/save'
+import { existsSync } from 'node:fs'
+import { frequencies,reception } from '../src/simulation/radio'
+import { addPage,fresh,go } from '../src/simulation/progress'
+import { actions } from '../src/simulation/story'
+import { decodeSave } from '../src/simulation/save'
 
 test('A agulha atravessa chiado antes de captar cada uma das três rádios',()=>{
  for(const [station,freq] of Object.entries(frequencies)){

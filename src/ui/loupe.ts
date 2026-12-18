@@ -1,10 +1,10 @@
-import {asset} from '../assets'
-import {has,mark} from '../simulation/progress'
-import {btn} from './panel'
-import {clamp, type PuzzleFn} from './device'
+import { asset } from '../assets'
+import { has,mark } from '../simulation/progress'
+import { btn } from './panel'
+import { clamp,type PuzzleFn } from './device'
 import './loupe.css'
 
-import {clues,marks} from './proof'
+import { clues,marks } from './proof'
 const SIZE=1000
 const HEIGHT=SIZE*2/3
 const percent=(value:number)=>100*value/SIZE+'%'

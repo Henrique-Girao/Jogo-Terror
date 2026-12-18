@@ -1,8 +1,8 @@
-import {test,before} from 'node:test'
-import {strict as assert} from 'node:assert'
-import {readFileSync} from 'node:fs'
-import {Walk, startPhysics, actual, aim, direction, viewpoint} from '../src/simulation/walk'
-import {stairs, type House,type Vec} from '../src/world/plan'
+import { test,before } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+import { Walk,startPhysics,aim,direction,viewpoint } from '../src/simulation/walk'
+import { stairs,type House,type Vec } from '../src/world/plan'
 const house:House=JSON.parse(readFileSync('public/house/planta.json','utf8'))
 before(startPhysics)
 test('Every staircase can be climbed and descended without a jump',()=>{

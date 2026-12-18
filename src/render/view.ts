@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import {softwareDevice,twoSidedCloth} from './quality'
-import {Visibility} from './visibility'
-import {materials} from './material'
-import {asset,getJSON} from '../assets'
-import {type House, type Move,type Room,type Vec} from '../world/plan'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { softwareDevice,twoSidedCloth } from './quality'
+import { Visibility } from './visibility'
+import { materials } from './material'
+import { asset,getJSON } from '../assets'
+import { type House,type Move,type Room,type Vec } from '../world/plan'
 
 export interface Node {object:T.Group; def:Move}
 export class View {

@@ -1,8 +1,8 @@
-import {dragToRead,readingKey} from './reading'
-import {between, type Snapshot, type State} from '../simulation/progress'
-import {roomNames} from '../world/plan'
-import {icon,pad} from './icon'
-import {btn,textBtn,type Panels} from './panel'
+import { dragToRead,readingKey } from './reading'
+import { between,type Snapshot,type State } from '../simulation/progress'
+import { roomNames } from '../world/plan'
+import { icon,pad } from './icon'
+import { btn,textBtn,type Panels } from './panel'
 
 const altered=(s:State,item:Snapshot)=>item.tag==='clock'&&between(s,'stopped','quiet')
 function title(s:State,item:Snapshot) {

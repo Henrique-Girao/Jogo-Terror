@@ -1,6 +1,6 @@
-import {has,mark,addPage,canRingEvan,displacedPortrait,since,until,between,go,reconcile, type Phase,type State} from './progress'
-import {portableLamps,type Focus} from '../world/plan'
-import type {Voice} from './voices'
+import { has,mark,addPage,canRingEvan,displacedPortrait,since,until,between,go,reconcile,type Phase,type State } from './progress'
+import { portableLamps,type Focus } from '../world/plan'
+import type { Voice } from './voices'
 export type Puzzle='bags'|'sink'|'washer'|'latch'|'stove'|'mist'|'screen'|'power'|'files'|'lab'|'loupe'|'directory'|'phone'|'padlock'|'tape'|'index'|'radio'|'align'|'case'|'hang'|'bulb'
 export type Fx='letter'|'tick'|'zip'|'pour'|'beep'|'open'|'water'|'latch'|'wash'|'creak'|'page'|'switch'|'dryer'|'impact'|'click'|'steps'|'dial'|'busy'|'hang'|'answer'|'knock'|'hum'|'drop'|'blackout'|'static'|'flash'|'dinner'|'night'|'quiet'|'chime'|'breathe'|'tray'|'snap'|'appear'|'vanish'|'reverse'|'floor'|'safe'|'rustle'|'stool'
 export type Cue=

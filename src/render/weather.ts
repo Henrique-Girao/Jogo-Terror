@@ -1,4 +1,4 @@
-import {CanvasTexture,LinearFilter} from 'three'
+import { CanvasTexture,LinearFilter } from 'three'
 
 /** An original 4:3 cable weather bulletin. Its clock and forecast follow
  * Henry's evening, even when the television was left on in another room. */

@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat'
-import {grade, locate, relative, type Vec, type House, type Move, type Bounds, type Focus} from '../world/plan'
+import { grade,locate,relative,type Vec,type House,type Move,type Bounds,type Focus } from '../world/plan'
 let ready:Promise<void>|undefined
 export const startPhysics=()=>ready??=RAPIER.init()
 export type Motion=Record<string,number>

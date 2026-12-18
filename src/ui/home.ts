@@ -1,7 +1,6 @@
-import {asset} from '../assets'
-import {btn,numKeys} from './panel'
-import {icon} from './icon'
-import {type PuzzleFn,repeat,clamp,dial,action,screws} from './device'
+import { asset } from '../assets'
+import { btn,numKeys } from './panel'
+import { type PuzzleFn,clamp,dial,action,screws } from './device'
 
 export const bags:PuzzleFn=d=>{
  d.setup('As compras','Escolha um produto e a sacola onde ele deve ficar.','Leite e manteiga vão para a geladeira. Guarde o café e a farinha na despensa.')

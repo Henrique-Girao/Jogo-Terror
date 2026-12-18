@@ -1,7 +1,7 @@
-import {asset} from '../assets'
-import {roomNames} from '../world/plan'
-import {icon,el,arrow,pad} from './icon'
-import type {Snapshot} from '../simulation/progress'
+import { asset } from '../assets'
+import { roomNames } from '../world/plan'
+import { icon,el,arrow,pad } from './icon'
+import type { Snapshot } from '../simulation/progress'
 import './light-table.css'
 
 // Titles belong to the strip, not to the last seconds of Henry's life.

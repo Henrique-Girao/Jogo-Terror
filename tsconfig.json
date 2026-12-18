@@ -6,7 +6,7 @@
    "types": ["node","vite/client"],
    "allowImportingTsExtensions": true, "resolveJsonModule": true,
    "skipLibCheck": true, "noEmit": true, "isolatedModules": true,
-   "strict": true, "allowSyntheticDefaultImports": true
+   "strict": true, "noUnusedLocals":true, "noUnusedParameters":true, "allowSyntheticDefaultImports": true
  },
- "include":["src","tools","tests","vite.config.ts"]
+ "include":["src","tools","tests","vite.config.ts","scene-test.ts"]
 }

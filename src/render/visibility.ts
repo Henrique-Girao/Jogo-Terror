@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {Parts,softwareDevice,portalPlanes} from './quality'
-import {locate,levels,type Rect,type Room} from '../world/plan'
+import { Parts,softwareDevice,portalPlanes } from './quality'
+import { locate,levels,type Rect,type Room } from '../world/plan'
 type WindowRect=[number,number,number,number]
 interface Portal {a:Room;b:Room;corners:T.Vector3[];door?:string}
 function opening(a:Room,b:Room,x:number,z:number,level:number,dx:number,dz:number,door?:string,stair=false):Portal{

@@ -1,11 +1,11 @@
 /** Test-only navigator. It checks the real collision solids and line of sight.
  No pathfinding or privileged interaction API is shipped with the game. */
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import { mkdirSync,readFileSync,writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import {Walk,startPhysics,inside,actual,viewpoint,aim,direction,dist} from '../src/simulation/walk'
-import {grade,type House,type Vec,type Bounds,type Focus,type Room} from '../src/world/plan'
-import {fresh,usable,targetId,has,chores,type State} from '../src/simulation/progress'
-import {act,actions,reduce,type Puzzle,type Script} from '../src/simulation/story'
+import { Walk,startPhysics,inside,actual,viewpoint,aim,direction,dist } from '../src/simulation/walk'
+import { grade,type House,type Vec,type Bounds,type Focus,type Room } from '../src/world/plan'
+import { fresh,usable,targetId,type State } from '../src/simulation/progress'
+import { act,actions,reduce,type Puzzle } from '../src/simulation/story'
 
 export const schedule=[
  'mail','officeDoor','oldCamera','clock','bags','fridge','pantryDoor','pantry','sink','guestDoor','sash','bedDoor','hamper','washer','stove','meal',

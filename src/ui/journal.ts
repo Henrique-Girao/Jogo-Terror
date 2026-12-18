@@ -1,11 +1,11 @@
-import {chapter,chapterLabels,checklist,follow,current,has,householdTime,type Task,type State} from '../simulation/progress'
-import {floorIndex,roomNames,storeys,locate,type House,type Room} from '../world/plan'
-import {papers} from '../simulation/papers'
-import {asset} from '../assets'
-import {icon,pad} from './icon'
-import {contactSheet,inspectPhoto} from './album'
-import {examine} from './inspect'
-import {btn,type Panels} from './panel'
+import { chapter,chapterLabels,checklist,follow,current,has,householdTime,type Task,type State } from '../simulation/progress'
+import { floorIndex,roomNames,storeys,locate,type House,type Room } from '../world/plan'
+import { papers } from '../simulation/papers'
+import { asset } from '../assets'
+import { icon,pad } from './icon'
+import { contactSheet,inspectPhoto } from './album'
+import { examine } from './inspect'
+import { btn,type Panels } from './panel'
 
 const gaps=[
  [[-2.2,-2.51,1.08],[-2.2,3.876,2.14],[3,-2.235,2.14],[3,4.427,2.5]],

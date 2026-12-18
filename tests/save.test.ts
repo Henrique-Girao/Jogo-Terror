@@ -1,7 +1,7 @@
-import {test} from 'node:test'
-import {strict as assert} from 'node:assert'
-import {fresh,phases,go} from '../src/simulation/progress'
-import {decodeSave,fileLimit,readOptions,defaultSettings} from '../src/simulation/save'
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { fresh,phases,go } from '../src/simulation/progress'
+import { decodeSave,fileLimit,readOptions,defaultSettings } from '../src/simulation/save'
 
 test('A leitura de uma versão anterior conserva o progresso sem exigir uma foto',()=>{
  const s=fresh()

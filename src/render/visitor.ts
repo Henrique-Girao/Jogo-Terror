@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {getImage} from '../assets'
-import type {Vec} from '../world/plan'
+import { getImage } from '../assets'
+import type { Vec } from '../world/plan'
 const {clamp}=T.MathUtils
 
 type Ring=[number,number,number,number?,number?] // elevation, radii, offset, fold
@@ -145,7 +145,7 @@ export class Visitor{
  private brass=mat(0x847156,{metalness:.43,roughness:.47})
  private tie=mat(0x332527,{side:T.DoubleSide,roughness:.58})
  private time=0
- constructor(private scene:T.Scene){
+ constructor(scene:T.Scene){
   scene.add(this.root,this.ambient,this.key,this.edge,this.key.target,this.edge.target)
   this.root.visible=false
   const shadow=new T.MeshBasicMaterial({transparent:true,opacity:.77,color:0x090609,map:shadowMap(),depthWrite:false})

@@ -1,5 +1,5 @@
-import {PI,Q,TAU, mat, paint, wood, walnut, coffee, oak, plank, gilt, bright, steel, bronze, black, porcelain, milk, dark, cream, green, floral, brick, linoleum, stone, ceiling, rug, textile, vertical, unshadow, emissive, pic, setRoom, section, group, detail, noCast, moving, variant, solid, use, look, light, day, box, block, panel, rounded, cyl, ring, ball, spindle, bar, wire, fabric, type M, type Finish} from './build'
-import {levels,stairs,type Room,type Vec} from './plan'
+import { PI,Q,TAU,mat,paint,wood,walnut,coffee,oak,plank,gilt,bright,steel,bronze,black,porcelain,milk,cream,green,floral,brick,linoleum,stone,ceiling,rug,textile,vertical,emissive,setRoom,section,group,detail,moving,solid,use,light,day,box,block,panel,cyl,ring,ball,spindle,bar,wire,fabric,type M,type Finish } from './build'
+import { stairs,type Room,type Vec } from './plan'
 export type Edge='N'|'W'|'E'|'S'
 export type Cut={at:number;w:number;kind:'window'|'gap'|'pass'|'portal'|'door'|'exit'|'back';id?:string;bottom?:number;top?:number;hinge?:number;shade?:string;into?:number}
 export interface Style {face:M;trim?:M;panel?:M;floor?:M;curtain?:string;ceiling?:M;plain?:boolean}

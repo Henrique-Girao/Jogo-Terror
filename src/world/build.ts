@@ -1,7 +1,7 @@
 /** Offline set building. Kept out of the client bundle. */
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { levels, type Vec, type Focus, type Room, type Move, type House, type Bounds } from './plan'
+import { levels,type Vec,type Focus,type Room,type Move,type House,type Bounds } from './plan'
 export const PI=Math.PI, Q=PI/2, TAU=2*PI
 export type Finish = {
  color:string; map?:string; scale?:number | [number,number]; turn?:boolean; spec?:number;
@@ -79,7 +79,7 @@ function add(g:T.BufferGeometry,m:M,x:number,y:number,z:number,r:number|Vec=0,si
  const finish=paint(m,!casts?{noShadow:true}:{})
  const mx=transform.clone().multiply(place(x,y,z,r))
  if(finish.map){
-  const u=g.getAttribute('uv'), p=g.getAttribute('position'), n=g.getAttribute('normal')
+  const u=g.getAttribute('uv'), n=g.getAttribute('normal')
   const uv = finish.scale?Array.isArray(finish.scale)?finish.scale:[finish.scale,finish.scale]:[0,0]
   for(let i=0;i<u.count;i++){
    let a=u.getX(i),b=u.getY(i)

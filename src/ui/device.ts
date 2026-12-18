@@ -1,9 +1,9 @@
-import {btn,type Panels,type Sheet} from './panel'
-import {examine} from './inspect'
-import {journal} from './journal'
-import {icon} from './icon'
-import {titleOf} from '../simulation/papers'
-import type {Fx,Puzzle} from '../simulation/story'
+import { btn,type Panels,type Sheet } from './panel'
+import { examine } from './inspect'
+import { journal } from './journal'
+import { icon } from './icon'
+import { titleOf } from '../simulation/papers'
+import type { Fx,Puzzle } from '../simulation/story'
 
 export const repeat=(n:number,fn:(i:number)=>string)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 export const wrap=(v:number,max:number)=>(v%max+max)%max

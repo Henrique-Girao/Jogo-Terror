@@ -1,5 +1,5 @@
-import type {PerspectiveCamera} from 'three'
-import type {View} from './view'
+import type { PerspectiveCamera } from 'three'
+import type { View } from './view'
 
 /** On CPU-backed WebGL choose a pixel budget, independent of device DPI.
  * The simulation stays live when we reuse an unchanged frame. */

@@ -1,13 +1,13 @@
-import {MathUtils} from 'three'
-import type {Game} from './game'
-import {guestReady,arrival} from './render/house'
-import {voices} from './simulation/voices'
-import {actions,type Cue,type Puzzle} from './simulation/story'
-import {has,mark,normal,between,since,until} from './simulation/progress'
-import {aim,dist,viewpoint,direction} from './simulation/walk'
-import {type Vec} from './world/plan'
-import {el,icon,moth} from './ui/icon'
-import {fall,ending} from './film'
+import { MathUtils } from 'three'
+import type { Game } from './game'
+import { guestReady,arrival } from './render/house'
+import { voices } from './simulation/voices'
+import { actions,type Cue,type Puzzle } from './simulation/story'
+import { has,normal } from './simulation/progress'
+import { aim,dist,viewpoint } from './simulation/walk'
+import { type Vec } from './world/plan'
+import { el } from './ui/icon'
+import { fall,ending } from './film'
 
 type Scene=Extract<Cue,{kind:'scene'}>['key']
 const {clamp,lerp}=MathUtils
@@ -19,19 +19,16 @@ export class Scenes {
  private nextStorm=36
  private nextNoise=19
  private glimpse?:{key:'man'|'windowFigure',watched:number,away:number}
- private fright=0
  private stalk=0
  private fadeLight=0
  private runningOut=false
- private inCamera=false
- private darkFloor=0
  constructor(private g:Game){}
  get w(){return this.g.world}
  get s(){return this.g.s}
  get cinema(){return el('#cinema')}
  reset(){
   this.liveView=false
-  this.fright=this.stalk=this.stormTimer=this.fadeLight=0
+  this.stalk=this.stormTimer=this.fadeLight=0
   this.glimpse=undefined
   this.nextStorm=26;this.nextNoise=25;this.runningOut=false
   this.cinema.hidden=true;this.cinema.replaceChildren()
@@ -147,7 +144,7 @@ export class Scenes {
  private clearEvents(){
   this.w.storm=this.w.shake=this.w.edge=this.w.blue=this.w.red=0
   this.w.actor=undefined;this.w.dark=0
-  this.fright=this.stormTimer=this.fadeLight=0
+  this.stormTimer=this.fadeLight=0
   this.glimpse=undefined
   this.g.hud.shade(0)
  }

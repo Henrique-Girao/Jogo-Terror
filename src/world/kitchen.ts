@@ -1,8 +1,7 @@
-import {PI,Q,TAU, mat, paint, wood, walnut, coffee, pine, oak, plank, gilt, bright, steel, bronze, black, porcelain, milk, dark, cream, green, floral, brick, linoleum, stone, ceiling, rug, textile, vertical, unshadow, emissive, pic, setRoom, section, group, detail, noCast, moving, variant, solid, use, look, light, day, box, block, panel, rounded, cyl, ring, ball, spindle, bar, wire, fabric, rand, pick, type M, type Finish} from './build'
-import {type Room,type Vec} from './plan'
-import {room,hallStyle,common,kitchen,basement,upstairs,bathStyle,win,door,passage,arch,exitDoor,gap,divider,raised,fixture,wallSwitch,stairsHole,buildStairs,surface} from './architecture'
-import { carpet,border,frame,snapshot,lamp,flowers,plant,pull,drawer,leg,table,chest,book,papers,note,shelf,crate,mug,chair,rad } from './furniture'
-import {recorder} from './living'
+import { PI,Q,mat,paint,wood,coffee,pine,oak,gilt,steel,bronze,black,porcelain,milk,stone,vertical,emissive,pic,setRoom,group,detail,moving,variant,solid,use,box,block,panel,rounded,cyl,ring,ball,spindle,bar,wire,rand,pick,type M } from './build'
+import { room,kitchen,win,door,passage,arch,divider,raised,fixture,wallSwitch } from './architecture'
+import { border,frame,flowers,pull,drawer,table,book,note,shelf,crate,mug,chair } from './furniture'
+import { recorder } from './living'
 const counterTop=paint(stone,{color:'#d2c8ae',spec:.38,scale:.64}), enamel=mat('#e6e0cc',undefined,undefined,.47)
 function counter(w:number,height=.91,doors=2,drawerTop=true,top=true,m:M=oak,d=.652){
  const hh=height-(drawerTop?.294:.141)
